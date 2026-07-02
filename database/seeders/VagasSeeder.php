@@ -48,7 +48,7 @@ class VagasSeeder extends Seeder
                 'categoria_id' => '3',
                 'empresas_id' => '3', 
                 'localidade' => 'Remoto',
-                'descricao_resumida' => 'Cadastro de currículo para futuras vagas.'
+                'descricao_resumida' => 'Cadastro de currículo para futuras vagas'
             ]
         ]);
     }
