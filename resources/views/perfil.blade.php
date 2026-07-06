@@ -190,7 +190,7 @@
                                     style="display:inline;">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn-limpar-todas">🗑️ Cancelar todas as
+                                    <button type="submit" class="btn-limpar-todas">🗑️ Apagar e Cancelar todas as
                                         candidaturas</button>
                                 </form>
                             </div>
