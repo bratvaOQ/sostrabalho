@@ -6,22 +6,32 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('candidaturas', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('vagas_id')->constrained('vagas')->onDelete('cascade');
+            $table->foreignId('usuarios_id')->constrained('users')->onDelete('cascade');
+            $table->text('mensagem')->nullable();
+            $table->enum('status', ['pendente', 'aprovado', 'rejeitado'])->default('pendente');
+
+            // SNAPSHOT da vaga no momento da candidatura
+            $table->string('vaga_titulo', 100);
+            $table->string('vaga_categoria', 150)->nullable();
+            $table->decimal('vaga_salario', 8, 2)->nullable();
+            $table->string('vaga_cidade', 100);
+            $table->string('vaga_sigla', 2);
+            $table->string('vaga_descricao_resumida', 260)->nullable();
+            $table->string('vaga_descricao_completa', 5500);
+            $table->string('vaga_requisito', 600)->nullable();
+            $table->string('vaga_beneficio', 1000)->nullable();
+
             $table->timestamps();
-            $table->string('vagas_id');
-            $table->string('usuarios_id');
+
+            $table->unique(['vagas_id', 'usuarios_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('candidaturas');

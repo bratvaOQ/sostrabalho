@@ -22,8 +22,17 @@
                 <li><a href="{{ route('empresas') }}">Empresas</a></li>
                 <li><a href="{{ route('perfil') }}">Perfil</a></li>
                 <li><a href="{{ route('anunciar') }}">Anunciar Vaga</a></li>
-                <li><a href="{{ route('login') }}" class="ativo">Login</a></li>
-                <li><a href="{{ route('cadastro') }}" class="btn-cadastrar">Cadastre-se</a></li>
+                @auth
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-logout">Sair</button>
+                        </form>
+                    </li>
+                @else
+                    <li><a href="{{ route('login') }}" class="ativo">Login</a></li>
+                    <li><a href="{{ route('cadastro') }}" class="btn-cadastrar">Cadastre-se</a></li>
+                @endauth
             </ul>
         </nav>
     </header>
@@ -32,14 +41,26 @@
         <section class="form-section">
             <div class="form-container">
                 <h2>Entrar</h2>
-                <form id="form-login">
+
+                @if (session('sucesso'))
+                    <p class="msg-sucesso">{{ session('sucesso') }}</p>
+                @endif
+
+                @if ($errors->any())
+                    <p class="msg-erro">Email ou senha incorretos.</p>
+                @endif
+
+                <form id="form-login" action="{{ route('login.submit') }}" method="POST">
+                    @csrf
                     <label>Email
-                        <input id="login-email" type="email" placeholder="seu@exemplo.com" required />
+                        <input id="login-email" name="email" type="email" placeholder="Digite seu email"
+                            value="{{ old('email') }}" required />
                     </label>
                     <label>Senha
-                        <input id="login-senha" type="password" placeholder="********" required />
+                        <input id="login-senha" name="password" type="password" placeholder="Digite sua senha"
+                            required />
                     </label>
-                    <p id="msg-erro" class="msg-erro"></p>
+
                     <div class="perfil-actions">
                         <button type="submit">Entrar</button>
                         <a href="{{ route('cadastro') }}" class="link-criar">Criar conta</a>

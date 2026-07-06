@@ -6,17 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
+            $table->enum('tipo', ['pessoa', 'empresa'])->default('pessoa');
+            $table->string('name', 1000);
+            $table->string('cnpj', 18)->nullable();
+            $table->string('cargo', 100)->nullable();
+            $table->text('biografia')->nullable();
+            $table->string('cidade', 100)->nullable();
+            $table->string('estado', 60)->nullable();
+            $table->string('sigla', 2)->nullable();
+            $table->string('email', 60)->unique();
+            $table->string('password', 255);
+            $table->string('foto')->nullable();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password'); 
             $table->rememberToken();
             $table->timestamps();
         });
@@ -37,7 +42,6 @@ return new class extends Migration
         });
     }
 
-  
     public function down(): void
     {
         Schema::dropIfExists('users');

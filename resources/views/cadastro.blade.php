@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cadastrar-se - SOS Trabalho</title>
+    <title>SOS Trabalho - Cadastro</title>
     @vite(['resources/css/mainCad.css', 'resources/js/mainCad.js'])
 </head>
 
@@ -22,29 +22,131 @@
                 <li><a href="{{ route('empresas') }}">Empresas</a></li>
                 <li><a href="{{ route('perfil') }}">Perfil</a></li>
                 <li><a href="{{ route('anunciar') }}">Anunciar Vaga</a></li>
-                <li><a href="{{ route('login') }}">Login</a></li>
-                <li><a href="{{ route('cadastro') }}" class="btn-cadastrar ativo">Cadastre-se</a></li>
+                @auth
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-logout">Sair</button>
+                        </form>
+                    </li>
+                @else
+                    <li><a href="{{ route('login') }}">Login</a></li>
+                    <li><a href="{{ route('cadastro') }}" class="ativo btn-cadastrar">Cadastre-se</a></li>
+                @endauth
             </ul>
         </nav>
     </header>
 
-    <div class="main-content">
+    <main class="main-content">
         <section class="form-section">
             <div class="form-container">
-                <h2>Criar nova conta</h2>
-                <form id="cadastroForm">
-                    <input type="text" id="cadNome" placeholder="Nome completo" required />
-                    <input type="email" id="cadEmail" placeholder="E-mail" required />
-                    <input type="password" id="cadSenha" placeholder="Senha" required />
-                    <input type="password" id="cadConfirmar" placeholder="Confirmar senha" required />
-                    <button type="submit" class="btn-cadastrar">Cadastrar</button>
-                    <p class="link-msg">
-                        Já tem conta? <a href="{{ route('login') }}">Entre aqui</a>
-                    </p>
+                <h2>Criar Conta</h2>
+
+                @if ($errors->any())
+                    <div class="msg-erro">
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form id="form-cadastro" action="{{ route('cadastro.store') }}" method="POST">
+                    @csrf
+
+                    {{-- Tipo de conta --}}
+                    <div class="tipo-conta">
+                        <label class="tipo-opcao">
+                            <input type="radio" name="tipo" value="pessoa"
+                                {{ old('tipo', 'pessoa') === 'pessoa' ? 'checked' : '' }} />
+                            <span>👤 Pessoa Física</span>
+                        </label>
+                        <label class="tipo-opcao">
+                            <input type="radio" name="tipo" value="empresa"
+                                {{ old('tipo') === 'empresa' ? 'checked' : '' }} />
+                            <span>🏢 Empresa</span>
+                        </label>
+                    </div>
+
+                    <label>
+                        <span id="label-nome">Nome</span>
+                        <input name="name" type="text" placeholder="Seu nome completo"
+                            value="{{ old('name') }}" required />
+                    </label>
+
+                    {{-- Campo CNPJ (só aparece se marcar Empresa) --}}
+                    <label id="campo-cnpj" style="display: none;">
+                        CNPJ
+                        <input name="cnpj" id="input-cnpj" type="text" placeholder="00.000.000/0000-00"
+                            maxlength="18" value="{{ old('cnpj') }}" />
+                    </label>
+
+                    <label>Email
+                        <input name="email" type="email" placeholder="Digite seu email" value="{{ old('email') }}"
+                            required />
+                    </label>
+
+                    <label>Senha
+                        <input name="password" type="password" placeholder="Mínimo 6 caracteres" required />
+                    </label>
+
+                    <label>Confirmar Senha
+                        <input name="password_confirmation" type="password" placeholder="Repita a senha" required />
+                    </label>
+
+                    <label>Cidade
+                        <input name="cidade" type="text" placeholder="Ex: Brasília" value="{{ old('cidade') }}" />
+                    </label>
+
+                    {{-- Select customizado de Estado --}}
+                    <label>Estado
+                        <div class="select-custom" id="estado-cadastro-wrapper">
+                            <div class="select-selected placeholder">Selecione o estado</div>
+                            <ul class="select-items select-hide">
+                                <li data-value="Acre" data-sigla="AC">Acre</li>
+                                <li data-value="Alagoas" data-sigla="AL">Alagoas</li>
+                                <li data-value="Amapá" data-sigla="AP">Amapá</li>
+                                <li data-value="Amazonas" data-sigla="AM">Amazonas</li>
+                                <li data-value="Bahia" data-sigla="BA">Bahia</li>
+                                <li data-value="Ceará" data-sigla="CE">Ceará</li>
+                                <li data-value="Distrito Federal" data-sigla="DF">Distrito Federal</li>
+                                <li data-value="Espírito Santo" data-sigla="ES">Espírito Santo</li>
+                                <li data-value="Goiás" data-sigla="GO">Goiás</li>
+                                <li data-value="Maranhão" data-sigla="MA">Maranhão</li>
+                                <li data-value="Mato Grosso" data-sigla="MT">Mato Grosso</li>
+                                <li data-value="Mato Grosso do Sul" data-sigla="MS">Mato Grosso do Sul</li>
+                                <li data-value="Minas Gerais" data-sigla="MG">Minas Gerais</li>
+                                <li data-value="Pará" data-sigla="PA">Pará</li>
+                                <li data-value="Paraíba" data-sigla="PB">Paraíba</li>
+                                <li data-value="Paraná" data-sigla="PR">Paraná</li>
+                                <li data-value="Pernambuco" data-sigla="PE">Pernambuco</li>
+                                <li data-value="Piauí" data-sigla="PI">Piauí</li>
+                                <li data-value="Rio de Janeiro" data-sigla="RJ">Rio de Janeiro</li>
+                                <li data-value="Rio Grande do Norte" data-sigla="RN">Rio Grande do Norte</li>
+                                <li data-value="Rio Grande do Sul" data-sigla="RS">Rio Grande do Sul</li>
+                                <li data-value="Rondônia" data-sigla="RO">Rondônia</li>
+                                <li data-value="Roraima" data-sigla="RR">Roraima</li>
+                                <li data-value="Santa Catarina" data-sigla="SC">Santa Catarina</li>
+                                <li data-value="São Paulo" data-sigla="SP">São Paulo</li>
+                                <li data-value="Sergipe" data-sigla="SE">Sergipe</li>
+                                <li data-value="Tocantins" data-sigla="TO">Tocantins</li>
+                            </ul>
+                            <input type="hidden" name="estado" id="estado-cadastro"
+                                value="{{ old('estado') }}" />
+                        </div>
+                    </label>
+
+                    <input type="hidden" name="sigla" id="sigla-cadastro" value="{{ old('sigla') }}" />
+
+                    <div class="perfil-actions">
+                        <button type="submit">Cadastrar</button>
+                        <a href="{{ route('login') }}" class="link-criar">Já tenho conta</a>
+                    </div>
                 </form>
             </div>
         </section>
-    </div>
+    </main>
 
     <footer class="footer">
         <div class="footer-content">

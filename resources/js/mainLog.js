@@ -1,31 +1,38 @@
-console.log("JS LOGIN CARREGOU");
 document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("form-login");
-    const emailInput = document.getElementById("login-email");
-    const senhaInput = document.getElementById("login-senha");
-    const msgErro = document.getElementById("msg-erro");
+    // ─── Validação customizada (remove balão feio) ─────────
+    const formLogin = document.getElementById("form-login");
 
-    form.addEventListener("submit", (e) => {
-        e.preventDefault();
+    if (formLogin) {
+        formLogin.setAttribute("novalidate", "novalidate");
 
-        const email = emailInput.value.trim();
-        const senha = senhaInput.value.trim();
+        formLogin.addEventListener("submit", function (e) {
+            const camposObrigatorios = formLogin.querySelectorAll("[required]");
+            let primeiroInvalido = null;
 
-        if (!email || !senha) {
-            msgErro.textContent = "Preencha todos os campos!";
-            return;
-        }
+            camposObrigatorios.forEach((campo) => {
+                if (!campo.value.trim()) {
+                    campo.classList.add("campo-erro");
+                    if (!primeiroInvalido) primeiroInvalido = campo;
+                } else {
+                    campo.classList.remove("campo-erro");
+                }
+            });
 
-        const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
-        const usuario = usuarios.find(
-            (u) => u.email === email && u.senha === senha,
-        );
+            if (primeiroInvalido) {
+                e.preventDefault();
 
-        if (usuario) {
-            localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
-            window.location.href = "/vagas";
-        } else {
-            msgErro.textContent = "Email ou senha incorretos!";
-        }
-    });
+                const rect = primeiroInvalido.getBoundingClientRect();
+                const scrollTop = window.pageYOffset + rect.top - 130;
+                window.scrollTo({ top: scrollTop, behavior: "smooth" });
+
+                setTimeout(() => primeiroInvalido.focus(), 400);
+            }
+        });
+
+        formLogin.querySelectorAll("[required]").forEach((campo) => {
+            campo.addEventListener("input", function () {
+                if (this.value.trim()) this.classList.remove("campo-erro");
+            });
+        });
+    }
 });

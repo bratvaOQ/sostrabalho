@@ -2,54 +2,26 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class CategoriasSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         DB::table('categorias')->insert([
-            [
-                'titulo' => 'Tecnologia'
-            ],
-            [
-                'titulo' => 'Administração'
-            ],
-            [
-                'titulo' => 'Marketing'
-            ],
-            [
-                'titulo' => 'Design'
-            ],
-            [
-                'titulo' => 'Recursos Humanos'
-            ],
-            [
-                'titulo' => 'Financeiro'
-            ],
-            [
-                'titulo' => 'Engenharia'
-            ],
-            [
-                'titulo' => 'Saúde'
-            ],
-            [
-                'titulo' => 'Educação'
-            ],
-            [
-                'titulo' => 'Logistíca'
-            ],
-            [
-                'titulo' => 'Vendas'
-            ],
-            [
-                'titulo' => 'Atendimento'
-            ]
+            ['titulo' => 'Tecnologia', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Administração', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Marketing', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Design', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Recursos Humanos', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Financeiro', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Engenharia', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Saúde', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Educação', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Logística', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Vendas', 'created_at' => now(), 'updated_at' => now()],
+            ['titulo' => 'Atendimento', 'created_at' => now(), 'updated_at' => now()],
         ]);
     }
 }

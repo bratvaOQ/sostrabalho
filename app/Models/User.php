@@ -19,9 +19,17 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'tipo',
         'name',
+        'cnpj',
         'email',
         'password',
+        'cargo',
+        'biografia',
+        'cidade',
+        'estado',
+        'sigla',
+        'foto',
     ];
 
     /**

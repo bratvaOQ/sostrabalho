@@ -1,60 +1,205 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("form-anunciar");
-  const resetBtn = document.getElementById("reset-anunciar");
-  const resultDiv = document.getElementById("anunciar-result");
+    console.log("JS Anunciar carregado");
 
-  function mostrarMensagem(mensagem, tipo) {
-    resultDiv.textContent = mensagem;
-    resultDiv.style.padding = "12px";
-    resultDiv.style.marginTop = "15px";
-    resultDiv.style.borderRadius = "8px";
-    resultDiv.style.fontWeight = "500";
-    resultDiv.style.textAlign = "center";
-    resultDiv.style.color = tipo === "sucesso" ? "#1B5E20" : "#B71C1C";
-    resultDiv.style.backgroundColor = tipo === "sucesso" ? "#E6F4EA" : "#FFECEC";
-  }
+    // ─── Botão Limpar ──────────────────────────────────────
+    const form = document.getElementById("form-anunciar");
+    const resetBtn = document.getElementById("reset-anunciar");
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    
-    const titulo = document.getElementById("vaga-titulo")?.value.trim();
-    const empresa = document.getElementById("vaga-empresa")?.value.trim();
-    const local = document.getElementById("vaga-local")?.value.trim();
-    const descricao = document.getElementById("vaga-descricao")?.value.trim();
-    let salario = document.getElementById("vaga-salario")?.value.trim();
-
-    if (!titulo || !empresa || !descricao) {
-      mostrarMensagem(
-        "Preencha todos os campos obrigatórios (Título, Empresa e Descrição).",
-        "erro"
-      );
-      return;
+    if (form && resetBtn) {
+        resetBtn.addEventListener("click", () => {
+            form.reset();
+            document.querySelectorAll(".select-selected").forEach((el) => {
+                el.textContent = el.dataset.placeholder || "Selecione";
+                el.classList.add("placeholder");
+            });
+            document
+                .querySelectorAll(".select-items li.selected")
+                .forEach((el) => {
+                    el.classList.remove("selected");
+                });
+            document.querySelectorAll('input[type="hidden"]').forEach((el) => {
+                if (["estado", "sigla", "categorias_id"].includes(el.name)) {
+                    el.value = "";
+                }
+            });
+            document.querySelectorAll(".campo-erro").forEach((el) => {
+                el.classList.remove("campo-erro");
+            });
+        });
     }
 
-    if (!salario) {
-      salario = "A combinar";
+    // ─── Auto-resize dos textareas ─────────────────────────
+    document.querySelectorAll("textarea").forEach((textarea) => {
+        textarea.style.height = "auto";
+        textarea.style.height = textarea.scrollHeight + "px";
+
+        textarea.addEventListener("input", function () {
+            this.style.height = "auto";
+            this.style.height = this.scrollHeight + "px";
+        });
+    });
+
+    // ─── SELECT CUSTOMIZADO (função genérica) ──────────────
+    function inicializarSelectCustom(
+        wrapperId,
+        hiddenInputId,
+        siglaInputId = null,
+    ) {
+        const wrapper = document.getElementById(wrapperId);
+        if (!wrapper) return;
+
+        const selected = wrapper.querySelector(".select-selected");
+        const items = wrapper.querySelector(".select-items");
+        const inputHidden = document.getElementById(hiddenInputId);
+        const inputSigla = siglaInputId
+            ? document.getElementById(siglaInputId)
+            : null;
+
+        selected.dataset.placeholder = selected.textContent;
+
+        if (inputHidden && inputHidden.value) {
+            const li = items.querySelector(
+                `li[data-value="${inputHidden.value}"]`,
+            );
+            if (li) {
+                selected.textContent = li.textContent;
+                selected.classList.remove("placeholder");
+                li.classList.add("selected");
+                if (inputSigla) inputSigla.value = li.dataset.sigla || "";
+            }
+        }
+
+        selected.addEventListener("click", (e) => {
+            e.stopPropagation();
+
+            document.querySelectorAll(".select-items").forEach((el) => {
+                if (el !== items) el.classList.add("select-hide");
+            });
+            document.querySelectorAll(".select-selected").forEach((el) => {
+                if (el !== selected) el.classList.remove("open");
+            });
+
+            items.classList.toggle("select-hide");
+            selected.classList.toggle("open");
+
+            if (!items.classList.contains("select-hide")) {
+                const rect = selected.getBoundingClientRect();
+                const espacoAbaixo = window.innerHeight - rect.bottom;
+                const alturaLista = 200;
+
+                if (espacoAbaixo < alturaLista && rect.top > alturaLista) {
+                    items.classList.add("open-up");
+                } else {
+                    items.classList.remove("open-up");
+                }
+            }
+        });
+
+        items.querySelectorAll("li").forEach((li) => {
+            li.addEventListener("click", () => {
+                selected.textContent = li.textContent;
+                selected.classList.remove("placeholder");
+
+                items
+                    .querySelectorAll("li")
+                    .forEach((el) => el.classList.remove("selected"));
+                li.classList.add("selected");
+
+                inputHidden.value = li.dataset.value;
+                if (inputSigla) inputSigla.value = li.dataset.sigla || "";
+
+                items.classList.add("select-hide");
+                selected.classList.remove("open");
+            });
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!wrapper.contains(e.target)) {
+                items.classList.add("select-hide");
+                selected.classList.remove("open");
+            }
+        });
     }
 
-    const vagas = JSON.parse(localStorage.getItem("vagas")) || [];
+    inicializarSelectCustom(
+        "estado-anunciar-wrapper",
+        "estado-anunciar",
+        "sigla-anunciar",
+    );
+    inicializarSelectCustom("categoria-anunciar-wrapper", "categoria-anunciar");
 
-    const novaVaga = {
-      titulo,
-      empresa,
-      local,
-      descricao,
-      salario,
-      data: new Date().toLocaleString()
-    };
+    // ─── Validação customizada (remove balão feio) ─────────
+    if (form) {
+        form.setAttribute("novalidate", "novalidate");
 
-    vagas.push(novaVaga);
-    localStorage.setItem("vagas", JSON.stringify(vagas));
+        form.addEventListener("submit", function (e) {
+            const camposObrigatorios = form.querySelectorAll("[required]");
+            let primeiroInvalido = null;
 
-    mostrarMensagem("Vaga publicada com sucesso!", "sucesso");
-    form.reset();
-  });
+            camposObrigatorios.forEach((campo) => {
+                if (!campo.value.trim()) {
+                    campo.classList.add("campo-erro");
+                    if (!primeiroInvalido) primeiroInvalido = campo;
+                } else {
+                    campo.classList.remove("campo-erro");
+                }
+            });
 
-  resetBtn.addEventListener("click", () => {
-    form.reset();
-    resultDiv.textContent = "";
-  });
+            // Valida também os selects customizados (estado, categoria)
+            const estadoHidden = document.getElementById("estado-anunciar");
+            const categoriaHidden =
+                document.getElementById("categoria-anunciar");
+            const estadoWrapper = document.getElementById(
+                "estado-anunciar-wrapper",
+            );
+            const categoriaWrapper = document.getElementById(
+                "categoria-anunciar-wrapper",
+            );
+
+            if (estadoHidden && !estadoHidden.value) {
+                estadoWrapper
+                    ?.querySelector(".select-selected")
+                    ?.classList.add("campo-erro");
+                if (!primeiroInvalido) primeiroInvalido = estadoWrapper;
+            } else {
+                estadoWrapper
+                    ?.querySelector(".select-selected")
+                    ?.classList.remove("campo-erro");
+            }
+
+            if (categoriaHidden && !categoriaHidden.value) {
+                categoriaWrapper
+                    ?.querySelector(".select-selected")
+                    ?.classList.add("campo-erro");
+                if (!primeiroInvalido) primeiroInvalido = categoriaWrapper;
+            } else {
+                categoriaWrapper
+                    ?.querySelector(".select-selected")
+                    ?.classList.remove("campo-erro");
+            }
+
+            if (primeiroInvalido) {
+                e.preventDefault();
+
+                const rect = primeiroInvalido.getBoundingClientRect();
+                const scrollTop = window.pageYOffset + rect.top - 130;
+                window.scrollTo({ top: scrollTop, behavior: "smooth" });
+
+                setTimeout(() => {
+                    if (
+                        primeiroInvalido.tagName === "INPUT" ||
+                        primeiroInvalido.tagName === "TEXTAREA"
+                    ) {
+                        primeiroInvalido.focus();
+                    }
+                }, 400);
+            }
+        });
+
+        form.querySelectorAll("[required]").forEach((campo) => {
+            campo.addEventListener("input", function () {
+                if (this.value.trim()) this.classList.remove("campo-erro");
+            });
+        });
+    }
 });

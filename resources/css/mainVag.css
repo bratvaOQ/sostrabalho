@@ -1,293 +1,667 @@
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: "Poppins", sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
 }
 
 html,
 body {
-  height: 100%;
+    height: 100%;
 }
 
 body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background: #f0f4ff;
-  color: #2e58a4;
-  padding-top: 100px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: #f0f4ff;
+    color: #2e58a4;
+    padding-top: 100px;
 }
 
+/* ═══ NAVBAR ═══ */
 .navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px 50px;
-  background-color: #e8f0ff;
-  border-bottom: 2px solid #c7d7f5;
-  position: fixed;
-  top: 0;
-  width: 100%;
-  z-index: 9999;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 50px;
+    background-color: #e8f0ff;
+    border-bottom: 2px solid #c7d7f5;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 9999;
 }
 
 .logo img {
-  width: 70px;
+    width: 70px;
 }
 
 .navbar ul {
-  display: flex;
-  list-style: none;
-  gap: 20px;
+    display: flex;
+    list-style: none;
+    gap: 20px;
+    align-items: center;
 }
 
 .navbar a {
-  text-decoration: none;
-  color: #2e58a4;
-  font-weight: 500;
-  transition: 0.3s;
+    text-decoration: none;
+    color: #2e58a4;
+    font-weight: 500;
+    transition: 0.3s;
 }
 
 .navbar a:hover,
 .navbar a.ativo {
-  color: #1c3973;
+    color: #1c3973;
 }
 
 .btn-cadastrar {
-  background-color: #2e58a4;
-  color: #fff !important;
-  padding: 8px 14px;
-  border-radius: 8px;
-  transition: 0.3s;
+    background-color: #2e58a4;
+    color: #fff !important;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: 0.3s;
 }
 
 .btn-cadastrar:hover {
-  background-color: #1c3973;
+    background-color: #1c3973;
 }
 
+.btn-logout {
+    background: none;
+    border: none;
+    color: #2e58a4;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: "Poppins", sans-serif;
+    transition: 0.3s;
+    padding: 0;
+}
+
+.btn-logout:hover {
+    color: #1c3973;
+}
+
+/* ═══ MAIN ═══ */
 .main-container {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 40px 20px;
-  gap: 30px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 30px;
+    max-width: 1000px;
+    margin: 0 auto;
+    width: 100%;
 }
 
+/* ═══ HEADER DE VAGAS ═══ */
 .vagas-header {
-  width: 100%;
-  max-width: 1000px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
 }
 
 .vagas-header h1 {
-  font-size: 28px;
+    font-size: 28px;
+    color: #2e58a4;
 }
 
-.search-inline {
-  display: flex;
-  width: 100%;
-  max-width: 500px;
-  gap: 10px;
+/* ═══ FORMULÁRIO DE BUSCA ═══ */
+.busca-form {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1.5fr auto;
+    gap: 15px;
+    width: 100%;
+    background: #fff;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    align-items: end;
 }
 
-.search-inline input {
-  flex: 1;
-  padding: 10px 15px;
-  border-radius: 8px;
-  border: 1px solid #c7d7f5;
-  font-size: 15px;
+.campo-busca {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-.search-inline input:focus {
-  border-color: #2e58a4;
-  outline: none;
-  box-shadow: 0 0 4px rgba(46, 88, 164, 0.5);
+.campo-busca label {
+    color: #2e58a4;
+    font-weight: 500;
+    font-size: 13px;
 }
 
-.search-inline button {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  background-color: #2e58a4;
-  color: #fff;
-  font-weight: 500;
-  cursor: pointer;
-  transition: 0.3s;
+.input-busca,
+.select-nativo {
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid #c7d7f5;
+    font-size: 15px;
+    font-family: "Poppins", sans-serif;
+    background-color: #fff;
+    color: #333;
+    width: 100%;
+    transition: 0.3s;
 }
 
-.search-inline button:hover {
-  background-color: #1c3973;
+.select-nativo {
+    cursor: pointer;
 }
 
+.input-busca:focus,
+.select-nativo:focus {
+    border-color: #2e58a4;
+    outline: none;
+    box-shadow: 0 0 4px rgba(46, 88, 164, 0.5);
+}
+
+.botoes-busca {
+    display: flex;
+    gap: 8px;
+    align-items: end;
+}
+
+.btn-buscar {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2e58a4;
+    color: #fff;
+    font-weight: 500;
+    font-family: "Poppins", sans-serif;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.btn-buscar:hover {
+    background-color: #1c3973;
+}
+
+.btn-limpar {
+    padding: 12px 15px;
+    background: #e8f0ff;
+    color: #2e58a4;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.3s;
+    font-size: 14px;
+    white-space: nowrap;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-limpar:hover {
+    background: #2e58a4;
+    color: #fff;
+}
+
+/* ═══ LISTA DE VAGAS ═══ */
 .vagas-list {
-  width: 100%;
-  max-width: 1000px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
 }
 
+.total-vagas {
+    color: #1c3973;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.sem-vagas {
+    text-align: center;
+    color: #2e58a4;
+    padding: 40px;
+    font-size: 16px;
+    background: #fff;
+    border-radius: 15px;
+}
+
+/* ═══ CARD DE VAGA ═══ */
 .vaga-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 25px;
-  background-color: #fff;
-  border-radius: 15px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition: 0.3s;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 25px;
+    background-color: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: 0.3s;
 }
 
 .vaga-card:hover {
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.vaga-info {
+    flex: 1;
 }
 
 .vaga-info h3 {
-  color: #2e58a4;
-  margin-bottom: 5px;
+    color: #2e58a4;
+    margin-bottom: 8px;
+    font-size: 20px;
 }
 
 .vaga-info .empresa {
-  font-size: 14px;
-  color: #1c3973;
-  margin-bottom: 10px;
+    font-size: 14px;
+    color: #1c3973;
+    margin-bottom: 8px;
+}
+
+.categoria-tag {
+    display: inline-block;
+    background: #e8f0ff;
+    color: #2e58a4;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 10px;
 }
 
 .vaga-info .descricao {
-  font-size: 14px;
-  color: #2e58a4;
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 10px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
+.vaga-info .salario {
+    font-size: 14px;
+    color: #2e58a4;
+    margin-bottom: 10px;
+}
+
+/* ═══ AÇÕES ═══ */
 .vaga-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+    flex-wrap: wrap;
 }
 
 .vaga-actions button {
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: none;
-  font-weight: 500;
-  cursor: pointer;
-  transition: 0.3s;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
 }
 
 .btn-detalhes {
-  background-color: #e8f0ff;
-  color: #2e58a4;
+    background-color: #e8f0ff;
+    color: #2e58a4;
 }
 
 .btn-detalhes:hover {
-  background-color: #2e58a4;
-  color: #fff;
+    background-color: #2e58a4;
+    color: #fff;
 }
 
 .btn-candidatar {
-  background-color: #2e58a4;
-  color: #fff;
+    background-color: #2e58a4;
+    color: #fff;
 }
 
 .btn-candidatar:hover {
-  background-color: #1c3973;
+    background-color: #1c3973;
 }
 
 .status-candidatura {
-  color: #1c3973;
-  font-weight: 600;
-  margin-left: 10px;
+    color: #1b5e20;
+    font-weight: 600;
+    background: #e6f4ea;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
 }
 
+/* ═══ DETALHES ═══ */
+.detalhes-vaga {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f0f4ff;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #333;
+    line-height: 1.6;
+    border-left: 4px solid #2e58a4;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+}
+
+.detalhes-vaga p {
+    margin-bottom: 8px;
+}
+
+.detalhes-vaga p:last-child {
+    margin-bottom: 0;
+}
+
+.detalhes-vaga strong {
+    color: #2e58a4;
+}
+
+/* ═══ FOOTER ═══ */
 .footer {
-  flex-shrink: 0;
-  background-color: #e3eeff;
-  color: #2e58a4;
-  padding: 15px 30px;
-  border-top: 2px solid #c7d7f5;
-  width: 100%;
+    flex-shrink: 0;
+    background-color: #e3eeff;
+    color: #2e58a4;
+    padding: 15px 30px;
+    border-top: 2px solid #c7d7f5;
+    width: 100%;
 }
 
 .footer-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
 }
 
 .footer-left {
-  display: flex;
-  align-items: center;
+    display: flex;
+    align-items: center;
 }
 
 .footer-center {
-  text-align: center;
-  flex: 1;
+    text-align: center;
+    flex: 1;
 }
 
 .footer-img {
-  width: 40px;
-  height: auto;
-}
-
-.limpar-container {
-  width: 100%;
-  max-width: 1000px;
-  display: flex;
-  justify-content: flex-end;
-  padding: 0 25px;
-  margin-bottom: 20px;
-}
-
-#limpar-vagas {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  background-color: #e8f0ff;
-  color: #2e58a4;
-  font-weight: 500;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-#limpar-vagas:hover {
-  background-color: #2e58a4;
-  color: #fff;
+    width: 40px;
+    height: auto;
 }
 
 @media (max-width: 768px) {
-  .search-inline {
-    flex-direction: column;
+    .busca-form {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .botoes-busca {
+        flex-direction: row;
+    }
+
+    .btn-buscar,
+    .btn-limpar {
+        flex: 1;
+    }
+
+    .vaga-card {
+        padding: 15px;
+    }
+
+    .vaga-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .footer-left {
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .footer-center {
+        margin: 10px 0;
+    }
+}
+/* Corrige alerta "preencha este campo" atrás do header */
+input:invalid,
+select:invalid,
+textarea:invalid {
+    scroll-margin-top: 130px;
+}
+
+input,
+select,
+textarea {
+    scroll-margin-top: 130px;
+}
+/* ═══ PÁGINA CANDIDATAR ═══ */
+.candidatura-section {
+    background: #fff;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    max-width: 700px;
+    margin: 0 auto;
     width: 100%;
-  }
+}
 
-  .vaga-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-  }
+.btn-voltar {
+    display: inline-block;
+    color: #2e58a4;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 20px;
+    transition: 0.3s;
+}
 
-  .vaga-actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
+.btn-voltar:hover {
+    color: #1c3973;
+}
 
-  .footer-content {
-    flex-direction: column;
+.candidatura-section h1 {
+    color: #2e58a4;
+    margin-bottom: 25px;
     text-align: center;
-  }
+}
 
-  .footer-left {
-    justify-content: center;
+.vaga-resumo {
+    background: #f0f4ff;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    border-left: 4px solid #2e58a4;
+}
+
+.vaga-resumo h2 {
+    color: #2e58a4;
+    margin-bottom: 8px;
+    font-size: 20px;
+}
+
+.vaga-anunciante {
+    font-size: 14px;
+    color: #1c3973;
     margin-bottom: 10px;
-  }
+}
 
-  .footer-center {
-    margin: 10px 0;
-  }
+.vaga-resumo .tag-categoria {
+    display: inline-block;
+    background: #e8f0ff;
+    color: #2e58a4;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.vaga-resumo .vaga-salario {
+    font-size: 14px;
+    color: #2e58a4;
+    font-weight: 500;
+    margin-top: 5px;
+}
+
+.form-candidatura {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-candidatura label {
+    display: flex;
+    flex-direction: column;
+    color: #2e58a4;
+    font-weight: 500;
+    font-size: 14px;
+    gap: 6px;
+}
+
+.form-candidatura label small {
+    color: #888;
+    font-weight: 400;
+    font-size: 12px;
+}
+
+.form-candidatura textarea {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #c7d7f5;
+    font-size: 15px;
+    font-family: "Poppins", sans-serif;
+    background-color: #fff;
+    color: #333;
+    resize: none !important;
+    min-height: 120px;
+}
+
+.form-candidatura textarea:focus {
+    border-color: #2e58a4;
+    outline: none;
+    box-shadow: 0 0 4px rgba(46, 88, 164, 0.5);
+}
+
+.candidatura-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.btn-confirmar {
+    padding: 12px 30px;
+    background-color: #2e58a4;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+    font-family: "Poppins", sans-serif;
+    font-size: 15px;
+}
+
+.btn-confirmar:hover {
+    background-color: #1c3973;
+}
+
+.btn-cancelar {
+    padding: 12px 25px;
+    background: #e8f0ff;
+    color: #2e58a4;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.3s;
+    display: inline-block;
+    font-family: "Poppins", sans-serif;
+}
+
+.btn-cancelar:hover {
+    background: #2e58a4;
+    color: #fff;
+}
+/* ═══ Ajustes nos botões de candidatar (agora são <a>) ═══ */
+
+/* Link "Candidatar-se" */
+a.btn-candidatar {
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: #2e58a4;
+    color: #fff !important;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: 0.3s;
+    text-align: center;
+    font-family: "Poppins", sans-serif;
+}
+
+a.btn-candidatar:hover {
+    background-color: #1c3973;
+}
+
+/* Tags de "Sua vaga" e "Já candidatado" */
+.tag-propria {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #e6f4ea;
+    color: #1b5e20;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.tag-candidatado {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #fff3cd;
+    color: #856404;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 13px;
+}
+/* Link do nome do usuário */
+.link-usuario {
+    color: inherit;
+    text-decoration: none;
+    transition: 0.2s;
+    border-bottom: 1px dashed transparent;
+}
+
+.link-usuario:hover {
+    color: #1c3973;
+    border-bottom-color: #1c3973;
+}
+/* Detalhes da vaga na tela de candidatar */
+.vaga-detalhe {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #c7d7f5;
+}
+
+.vaga-detalhe strong {
+    display: block;
+    color: #2e58a4;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.vaga-detalhe p {
+    color: #333;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
 }

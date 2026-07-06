@@ -22,46 +22,48 @@
                 <li><a href="{{ route('empresas') }}">Empresas</a></li>
                 <li><a href="{{ route('perfil') }}">Perfil</a></li>
                 <li><a href="{{ route('anunciar') }}">Anunciar Vaga</a></li>
-                <li><a href="{{ route('login') }}">Login</a></li>
-                <li><a href="{{ route('cadastro') }}" class="btn-cadastrar">Cadastre-se</a></li>
+                @auth
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-logout">Sair</button>
+                        </form>
+                    </li>
+                @else
+                    <li><a href="{{ route('login') }}">Login</a></li>
+                    <li><a href="{{ route('cadastro') }}" class="btn-cadastrar">Cadastre-se</a></li>
+                @endauth
             </ul>
         </nav>
     </header>
 
     <section class="hero">
         <div class="hero-slider">
-            <div class="slide active" style="background-image: url('{{ asset('assets/img/carrosel-um.jpg') }}');"></div>
+            <div class="slide active" style="background-image: url('{{ asset('assets/img/carrosel-um.jpg') }}');">
+            </div>
             <div class="slide" style="background-image: url('{{ asset('assets/img/carrosel-dois.jpg') }}');"></div>
             <div class="slide" style="background-image: url('{{ asset('assets/img/carrosel-tres.jpg') }}');"></div>
         </div>
         <div class="hero-content">
             <h1>Encontre as melhores vagas de emprego</h1>
-            <div class="search-box">
-                <input type="text" id="input-busca" placeholder="Vaga ou palavra-chave">
-                <button type="button" id="buscar">Buscar</button>
-            </div>
+            <form action="{{ route('vagas') }}" method="GET" class="search-box">
+                <input type="text" name="busca" id="input-busca" placeholder="Vaga ou palavra-chave">
+                <button type="submit" id="buscar">Buscar</button>
+            </form>
         </div>
     </section>
 
     <section class="categorias">
         <h2>Categorias Populares</h2>
         <div class="categorias-container">
-            <div class="categoria">
-                <img src="{{ asset('assets/img/icone-publicidade.png') }}" alt="Marketing">
-                <p>Marketing</p>
-            </div>
-            <div class="categoria">
-                <img src="{{ asset('assets/img/icone-televisao.png') }}" alt="Tecnologia">
-                <p>Tecnologia</p>
-            </div>
-            <div class="categoria">
-                <img src="{{ asset('assets/img/icone-carrinho.png') }}" alt="Vendas">
-                <p>Vendas</p>
-            </div>
-            <div class="categoria">
-                <img src="{{ asset('assets/img/icone-fone-de-ouvido.png') }}" alt="Atendimento">
-                <p>Atendimento</p>
-            </div>
+            @foreach ($categorias as $categoria)
+                <a href="{{ route('vagas', ['categoria' => $categoria->id]) }}" class="categoria">
+                    <div class="categoria-icone">
+                        {{ substr($categoria->titulo, 0, 1) }}
+                    </div>
+                    <p>{{ $categoria->titulo }}</p>
+                </a>
+            @endforeach
         </div>
     </section>
 

@@ -22,8 +22,17 @@
                 <li><a href="{{ route('empresas') }}" class="ativo">Empresas</a></li>
                 <li><a href="{{ route('perfil') }}">Perfil</a></li>
                 <li><a href="{{ route('anunciar') }}">Anunciar Vaga</a></li>
-                <li><a href="{{ route('login') }}">Login</a></li>
-                <li><a href="{{ route('cadastro') }}" class="btn-cadastrar">Cadastre-se</a></li>
+                @auth
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-logout">Sair</button>
+                        </form>
+                    </li>
+                @else
+                    <li><a href="{{ route('login') }}">Login</a></li>
+                    <li><a href="{{ route('cadastro') }}" class="btn-cadastrar">Cadastre-se</a></li>
+                @endauth
             </ul>
         </nav>
     </header>
