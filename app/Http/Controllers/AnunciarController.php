@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 class AnunciarController extends Controller
 {
@@ -13,10 +14,14 @@ class AnunciarController extends Controller
     {
         $usuarioId = Auth::id();
 
-        // Só as vagas do usuário logado
         $vagas = DB::table('vagas')
-            ->where('usuario_id', $usuarioId)
-            ->orderBy('id', 'desc')
+            ->join('categorias', 'vagas.categorias_id', '=', 'categorias.id')
+            ->where('vagas.usuario_id', $usuarioId)
+            ->select(
+                'vagas.*',
+                'categorias.titulo as categoria_nome'
+            )
+            ->orderBy('vagas.id', 'desc')
             ->get();
 
         $categorias = DB::table('categorias')->orderBy('titulo')->get();
@@ -35,12 +40,16 @@ class AnunciarController extends Controller
             'salario' => 'nullable|numeric',
             'categorias_id' => 'required|exists:categorias,id',
             'cidade' => 'required|max:100',
+            'bairro' => 'nullable|max:100',              // ✨ NOVO
             'estado' => 'required|max:60',
             'sigla' => 'required|max:2',
             'descricao_resumida' => 'nullable|max:260',
         ]);
 
         $user = Auth::user();
+
+        // ✨ Geocodificar COM bairro
+        $coords = $this->geocodificar($request->cidade, $request->estado, $request->bairro);
 
         DB::table('vagas')->insert([
             'titulo' => $request->titulo,
@@ -49,12 +58,16 @@ class AnunciarController extends Controller
             'requisito' => $request->requisito,
             'beneficio' => $request->beneficio,
             'salario' => $request->salario,
+            'expires_at' => now()->addDays(30),
+            'is_expired' => false,
             'categorias_id' => $request->categorias_id,
-            'empresas_id' => null, // não usamos mais
             'usuario_id' => $user->id,
             'cidade' => $request->cidade,
+            'bairro' => $request->bairro,               // ✨ NOVO
             'estado' => $request->estado,
             'sigla' => strtoupper($request->sigla),
+            'latitude' => $coords['latitude'],
+            'longitude' => $coords['longitude'],
             'descricao_resumida' => $request->descricao_resumida,
             'created_at' => now(),
             'updated_at' => now(),
@@ -63,7 +76,7 @@ class AnunciarController extends Controller
         return redirect()->route('anunciar')->with('sucesso', 'Vaga publicada com sucesso!');
     }
 
-    // Mostra o formulário de edição (só se for do próprio usuário)
+    // Mostra o formulário de edição
     public function edit($id)
     {
         $vaga = DB::table('vagas')
@@ -80,7 +93,7 @@ class AnunciarController extends Controller
         return view('anunciar-editar', compact('vaga', 'categorias'));
     }
 
-    // Atualiza a vaga (só se for do próprio usuário)
+    // Atualiza a vaga
     public function update(Request $request, $id)
     {
         $vaga = DB::table('vagas')
@@ -100,12 +113,16 @@ class AnunciarController extends Controller
             'salario' => 'nullable|numeric',
             'categorias_id' => 'required|exists:categorias,id',
             'cidade' => 'required|max:100',
+            'bairro' => 'nullable|max:100',              // ✨ NOVO
             'estado' => 'required|max:60',
             'sigla' => 'required|max:2',
             'descricao_resumida' => 'nullable|max:260',
         ]);
 
         $user = Auth::user();
+
+        // ✨ Geocodificar COM bairro
+        $coords = $this->geocodificar($request->cidade, $request->estado, $request->bairro);
 
         DB::table('vagas')->where('id', $id)->update([
             'titulo' => $request->titulo,
@@ -116,8 +133,11 @@ class AnunciarController extends Controller
             'salario' => $request->salario,
             'categorias_id' => $request->categorias_id,
             'cidade' => $request->cidade,
+            'bairro' => $request->bairro,               // ✨ NOVO
             'estado' => $request->estado,
             'sigla' => strtoupper($request->sigla),
+            'latitude' => $coords['latitude'],
+            'longitude' => $coords['longitude'],
             'descricao_resumida' => $request->descricao_resumida,
             'updated_at' => now(),
         ]);
@@ -125,7 +145,7 @@ class AnunciarController extends Controller
         return redirect()->route('anunciar')->with('sucesso', 'Vaga atualizada com sucesso!');
     }
 
-    // Exclui uma vaga (só se for do próprio usuário)
+    // Exclui uma vaga
     public function destroy($id)
     {
         $vaga = DB::table('vagas')
@@ -140,5 +160,73 @@ class AnunciarController extends Controller
         DB::table('vagas')->where('id', $id)->delete();
 
         return redirect()->route('anunciar')->with('sucesso', 'Vaga excluída com sucesso!');
+    }
+
+    // Renovar vaga (+ 30 dias)
+    public function renovar($id)
+    {
+        $vaga = DB::table('vagas')
+            ->where('id', $id)
+            ->where('usuario_id', Auth::id())
+            ->first();
+
+        if (!$vaga) {
+            return response()->json(['error' => 'Vaga não encontrada'], 404);
+        }
+
+        DB::table('vagas')->where('id', $id)->update([
+            'expires_at' => now()->addDays(30),
+            'is_expired' => false,
+            'updated_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Vaga renovada por mais 30 dias!',
+            'expires_at' => now()->addDays(30)->format('d/m/Y'),
+        ]);
+    }
+
+    // Geocodificação (pega latitude/longitude da cidade)
+    private function geocodificar($cidade, $estado, $bairro = null)
+    {
+        // Tentativa 1: bairro + cidade + estado
+        if ($bairro) {
+            $coords = $this->buscarNominatim("{$bairro}, {$cidade}, {$estado}, Brasil");
+            if ($coords['latitude']) {
+                return $coords;
+            }
+        }
+
+        // Tentativa 2: só cidade + estado
+        return $this->buscarNominatim("{$cidade}, {$estado}, Brasil");
+    }
+
+    private function buscarNominatim($query)
+    {
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(5)
+                ->withHeaders(['User-Agent' => 'SOS Trabalho App'])
+                ->get('https://nominatim.openstreetmap.org/search', [
+                    'q' => $query,
+                    'format' => 'json',
+                    'limit' => 1,
+                    'countrycodes' => 'br',
+                ]);
+
+            if ($response->successful()) {
+                $dados = $response->json();
+                if (!empty($dados[0])) {
+                    return [
+                        'latitude' => $dados[0]['lat'],
+                        'longitude' => $dados[0]['lon'],
+                    ];
+                }
+            }
+        } catch (\Exception $e) {
+            // Ignora
+        }
+
+        return ['latitude' => null, 'longitude' => null];
     }
 }

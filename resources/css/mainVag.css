@@ -665,3 +665,260 @@ a.btn-candidatar:hover {
     overflow-wrap: break-word;
     white-space: pre-wrap;
 }
+
+/* ═══ BOTÃO FAVORITAR ═══ */
+.btn-favoritar {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    padding: 4px 8px;
+    transition: transform 0.2s;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+.btn-favoritar:hover {
+    transform: scale(1.2);
+}
+
+.btn-favoritar.favoritado .coracao {
+    animation: heartBeat 0.5s ease;
+}
+
+@keyframes heartBeat {
+    0% {
+        transform: scale(1);
+    }
+    25% {
+        transform: scale(1.3);
+    }
+    50% {
+        transform: scale(1);
+    }
+    75% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.btn-conversar {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #10b981;
+    color: #fff !important;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.btn-conversar:hover {
+    background: #059669;
+}
+
+.filtros-extras {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.btn-proximidade {
+    padding: 10px 20px;
+    background: #10b981;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: "Poppins", sans-serif;
+    transition: 0.3s;
+}
+
+.btn-proximidade:hover {
+    background: #059669;
+}
+
+.btn-limpar-proximidade {
+    padding: 10px 20px;
+    background: #f8d7da;
+    color: #721c24;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.btn-limpar-proximidade:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+.vaga-distancia {
+    display: inline-block;
+    background: #10b981;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-left: 8px;
+}
+
+/* ═══ PROXIMIDADE ═══ */
+.filtros-extras {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.btn-proximidade {
+    padding: 10px 20px;
+    background: #10b981;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: "Poppins", sans-serif;
+    transition: 0.3s;
+}
+
+.btn-proximidade:hover {
+    background: #059669;
+}
+
+.btn-limpar-proximidade {
+    padding: 10px 20px;
+    background: #f8d7da;
+    color: #721c24;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.btn-limpar-proximidade:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+.proximidade-ativa {
+    background: #e6f4ea;
+    color: #1b5e20;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.vaga-distancia {
+    display: inline-block;
+    background: #10b981;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-left: 8px;
+}
+
+/* ═══ MODAL DE RAIO ═══ */
+.modal-raio {
+    text-align: left;
+}
+
+.modal-raio label {
+    display: block;
+    margin-bottom: 8px;
+    color: #2e58a4;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.modal-raio input[type="range"] {
+    width: 100%;
+    margin-bottom: 10px;
+    accent-color: #2e58a4;
+}
+
+.modal-raio .raio-valor {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 600;
+    color: #2e58a4;
+    margin-bottom: 15px;
+}
+
+.modal-raio .raio-opcoes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.modal-raio .raio-opcao {
+    padding: 8px 14px;
+    background: #f0f4ff;
+    color: #2e58a4;
+    border: 1px solid #c7d7f5;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: 0.2s;
+    font-family: "Poppins", sans-serif;
+}
+
+.modal-raio .raio-opcao:hover,
+.modal-raio .raio-opcao.selecionado {
+    background: #2e58a4;
+    color: #fff;
+    border-color: #2e58a4;
+}
+
+/* ═══ INPUT DE RAIO PERSONALIZADO ═══ */
+.raio-input-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.raio-input-wrapper input {
+    width: 100px;
+    padding: 10px;
+    border: 1px solid #c7d7f5;
+    border-radius: 8px;
+    font-family: "Poppins", sans-serif;
+    font-size: 16px;
+    text-align: center;
+    color: #2e58a4;
+    font-weight: 500;
+}
+
+.raio-input-wrapper input:focus {
+    outline: none;
+    border-color: #2e58a4;
+    box-shadow: 0 0 4px rgba(46, 88, 164, 0.5);
+}
+
+.raio-input-wrapper span {
+    color: #2e58a4;
+    font-weight: 500;
+}
+
+.raio-input-wrapper input::-webkit-outer-spin-button,
+.raio-input-wrapper input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

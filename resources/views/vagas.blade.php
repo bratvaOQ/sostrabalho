@@ -4,8 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SOS Trabalho - Vagas</title>
-    @vite(['resources/css/mainVag.css', 'resources/js/mainVag.js'])
+    @vite(['resources/css/mainVag.css', 'resources/js/mainVag.js', 'resources/js/components.js', 'resources/css/components.css', 'resources/css/notificacoes.css', 'resources/js/notificacoes.js'])
 </head>
 
 <body>
@@ -17,12 +18,32 @@
         </div>
         <nav>
             <ul>
+                @auth
+                    <li class="nav-notificacoes">
+                        <a href="{{ route('notificacoes') }}" id="btn-notificacoes" title="Notificações">
+                            🔔 <span class="badge-notificacoes" id="badge-notif" style="display:none;">0</span>
+                        </a>
+                        <div class="dropdown-notificacoes" id="dropdown-notif">
+                            <div class="dropdown-header">
+                                <strong>Notificações</strong>
+                                <a href="{{ route('notificacoes') }}">Ver todas</a>
+                            </div>
+                            <div class="dropdown-body" id="dropdown-notif-body">
+                                <p class="dropdown-vazio">Carregando...</p>
+                            </div>
+                        </div>
+                    </li>
+                @endauth
+
                 <li><a href="{{ route('home') }}">Início</a></li>
                 <li><a href="{{ route('vagas') }}" class="ativo">Vagas</a></li>
                 <li><a href="{{ route('empresas') }}">Empresas</a></li>
                 <li><a href="{{ route('perfil') }}">Perfil</a></li>
                 <li><a href="{{ route('anunciar') }}">Anunciar Vaga</a></li>
+
                 @auth
+                    <li><a href="{{ route('favoritos') }}">❤️ Favoritos</a></li>
+                    <li><a href="{{ route('mensagens') }}">💬 Mensagens</a></li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                             @csrf
@@ -87,6 +108,22 @@
                     @endif
                 </div>
             </form>
+            <div class="filtros-extras">
+                <button type="button" id="btn-proximidade" class="btn-proximidade">
+                    📍 Ordenar por proximidade
+                </button>
+                @if (request('lat'))
+                    <span class="proximidade-ativa">
+                        📍 Ordenado por proximidade
+                        @if (request('raio'))
+                            (raio de {{ request('raio') }}km)
+                        @endif
+                    </span>
+                    <a href="{{ route('vagas') }}" class="btn-limpar-proximidade">
+                        ✕ Remover
+                    </a>
+                @endif
+            </div>
         </section>
 
         <section class="vagas-list">
@@ -100,7 +137,23 @@
                 @foreach ($vagas as $vaga)
                     <article class="vaga-card">
                         <div class="vaga-info">
-                            <h3>{{ $vaga->titulo }}</h3>
+                            <h3>
+                                {{ $vaga->titulo }}
+                                @if (isset($vaga->distancia))
+                                    <span class="vaga-distancia">📍 {{ number_format($vaga->distancia, 1, ',', '.') }}
+                                        km</span>
+                                @endif
+                                @auth
+                                    @if (Auth::id() != $vaga->usuario_id)
+                                        <button type="button"
+                                            class="btn-favoritar {{ in_array($vaga->id, $vagasFavoritadas) ? 'favoritado' : '' }}"
+                                            data-id="{{ $vaga->id }}" title="Favoritar">
+                                            <span
+                                                class="coracao">{{ in_array($vaga->id, $vagasFavoritadas) ? '❤️' : '🤍' }}</span>
+                                        </button>
+                                    @endif
+                                @endauth
+                            </h3>
                             <p class="empresa">
                                 <strong>
                                     <a href="{{ route('perfil.publico', $vaga->usuario_id) }}" class="link-usuario">
@@ -108,7 +161,11 @@
                                         {{ $vaga->anunciante_nome }}
                                     </a>
                                 </strong>
-                                • {{ $vaga->cidade }}/{{ $vaga->sigla }}
+                                • 📍
+                                @if ($vaga->bairro)
+                                    {{ $vaga->bairro }} -
+                                @endif
+                                {{ $vaga->cidade }}/{{ $vaga->sigla }}
                             </p>
                             <p class="categoria-tag">{{ $vaga->categoria_nome }}</p>
                             <p class="descricao">
@@ -118,6 +175,31 @@
                                 <strong>Salário:</strong>
                                 {{ $vaga->salario ? 'R$ ' . number_format($vaga->salario, 2, ',', '.') : 'A combinar' }}
                             </p>
+                            {{-- ═══ EXPIRAÇÃO ═══ --}}
+                            @php
+                                $expiresAt = $vaga->expires_at ? \Carbon\Carbon::parse($vaga->expires_at) : null;
+                                $diasRestantes = $expiresAt ? now()->diffInDays($expiresAt, false) : null;
+                                $expirada = $diasRestantes !== null && $diasRestantes < 0;
+                            @endphp
+
+                            @if ($expiresAt)
+                                <div class="vaga-expiracao">
+                                    @if ($expirada)
+                                        <span class="badge-expirada">⏰ Vaga expirada</span>
+                                        <button type="button" class="btn-renovar" data-id="{{ $vaga->id }}">
+                                            🔄 Renovar por +30 dias
+                                        </button>
+                                    @elseif ($diasRestantes <= 3)
+                                        <span class="badge-expirando">⚠️ Expira em {{ ceil($diasRestantes) }}
+                                            dias</span>
+                                        <button type="button" class="btn-renovar" data-id="{{ $vaga->id }}">
+                                            🔄 Renovar
+                                        </button>
+                                    @else
+                                        <span class="badge-ativa">✓ Ativa por {{ ceil($diasRestantes) }} dias</span>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                         <div class="vaga-actions">
                             <button class="btn-detalhes" data-id="{{ $vaga->id }}">Ver detalhes</button>
@@ -130,7 +212,8 @@
                                     {{-- Já se candidatou --}}
                                     <span class="tag-candidatado">✓ Já candidatado</span>
                                 @else
-                                    <a href="{{ route('candidatar', $vaga->id) }}" class="btn-candidatar">Candidatar-se</a>
+                                    <a href="{{ route('candidatar', $vaga->id) }}"
+                                        class="btn-candidatar">Candidatar-se</a>
                                 @endif
                             @else
                                 <a href="{{ route('login') }}" class="btn-candidatar">Fazer login para candidatar</a>
@@ -163,6 +246,7 @@
             </div>
         </div>
     </footer>
+    @include('partials.toasts')
 </body>
 
 </html>

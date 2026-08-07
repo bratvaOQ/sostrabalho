@@ -16,14 +16,19 @@ return new class extends Migration
             $table->string('requisito', 600)->nullable();
             $table->string('beneficio', 1000)->nullable();
             $table->decimal('salario', 8, 2)->nullable();
-            $table->foreignId('categorias_id')->constrained('categorias')->onDelete('cascade');
-            $table->foreignId('empresas_id')->nullable()->constrained('empresas')->onDelete('set null');
-            $table->foreignId('usuario_id')->constrained('users')->onDelete('cascade');
+            $table->dateTime('expires_at')->nullable();
+            $table->boolean('is_expired')->default(false);
+            $table->unsignedBigInteger('categorias_id');
+            $table->unsignedBigInteger('empresas_id')->nullable();
+            $table->unsignedBigInteger('usuario_id');
             $table->string('cidade', 100);
             $table->string('estado', 60);
             $table->string('sigla', 2);
             $table->string('descricao_resumida', 260)->nullable();
             $table->timestamps();
+
+            $table->foreign('usuario_id')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('categorias_id')->references('id')->on('categorias')->onDelete('cascade');
         });
     }
 

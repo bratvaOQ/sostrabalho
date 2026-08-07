@@ -9,19 +9,26 @@ class CategoriasSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('categorias')->insert([
-            ['titulo' => 'Tecnologia', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Administração', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Marketing', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Design', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Recursos Humanos', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Financeiro', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Engenharia', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Saúde', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Educação', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Logística', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Vendas', 'created_at' => now(), 'updated_at' => now()],
-            ['titulo' => 'Atendimento', 'created_at' => now(), 'updated_at' => now()],
-        ]);
+        $categorias = [
+            ['titulo' => 'Tecnologia', 'descricao' => 'Vagas em TI e desenvolvimento'],
+            ['titulo' => 'Suporte Técnico', 'descricao' => 'Suporte a usuários e sistemas'],
+            ['titulo' => 'Serviços Domésticos', 'descricao' => 'Diarista, babá, cuidador'],
+            ['titulo' => 'Alimentação', 'descricao' => 'Garçom, cozinheiro, padeiro'],
+            ['titulo' => 'Vendas', 'descricao' => 'Vendedor, promotor'],
+            ['titulo' => 'Beleza', 'descricao' => 'Cabeleireiro, manicure'],
+            ['titulo' => 'Construção Civil', 'descricao' => 'Pedreiro, eletricista, pintor'],
+            ['titulo' => 'Transporte', 'descricao' => 'Motorista, entregador'],
+            ['titulo' => 'Educação', 'descricao' => 'Professor, tutor'],
+            ['titulo' => 'Administrativo', 'descricao' => 'Recepcionista, auxiliar'],
+        ];
+
+        foreach ($categorias as $categoria) {
+            DB::table('categorias')->insert([
+                'titulo' => $categoria['titulo'],
+                'descricao' => $categoria['descricao'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
     }
 }

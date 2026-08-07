@@ -8,15 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('categorias', function (Blueprint $table) {
-            $table->id();
-            $table->string('titulo', 150);
-            $table->timestamps();
+        Schema::table('vagas', function (Blueprint $table) {
+            $table->string('bairro', 100)->nullable()->after('cidade');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('categorias');
+        Schema::table('vagas', function (Blueprint $table) {
+            $table->dropColumn('bairro');
+        });
     }
 };

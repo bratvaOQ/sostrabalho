@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use App\Models\Categoria;
+use App\Models\Vaga;
 
 class HomeController extends Controller
 {
     public function home()
     {
-        // Todas as categorias do banco
-        $categorias = DB::table('categorias')->orderBy('titulo')->get();
+        $categorias = Categoria::all();
 
         return view('home', compact('categorias'));
     }

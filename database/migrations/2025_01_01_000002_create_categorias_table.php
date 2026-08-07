@@ -8,17 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('empresas', function (Blueprint $table) {
+        Schema::create('categorias', function (Blueprint $table) {
             $table->id();
-            $table->binary('logo')->nullable(); // BLOB
-            $table->string('descricao', 2500)->nullable();
-            $table->string('nome', 120)->nullable();
+            $table->string('titulo', 100);
+            $table->text('descricao')->nullable();
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('empresas');
+        Schema::dropIfExists('categorias');
     }
 };
