@@ -38,6 +38,7 @@ class PerfilController extends Controller
                 'vagas.titulo as vaga_titulo',
                 'vagas.salario as vaga_salario',
                 'vagas.cidade as vaga_cidade',
+                'vagas.bairro as vaga_bairro',
                 'vagas.sigla as vaga_sigla',
                 'vagas.descricao_resumida as vaga_descricao_resumida',
                 'vagas.descricao_completa as vaga_descricao_completa',
@@ -49,7 +50,32 @@ class PerfilController extends Controller
             ->orderBy('candidaturas.id', 'desc')
             ->get();
 
-        return view('perfil', compact('user', 'aba', 'minhasVagas', 'minhasCandidaturas'));
+        // ✨ MINHAS AVALIAÇÕES RECEBIDAS
+        $avaliacoes = DB::table('avaliacoes')
+            ->join('users', 'avaliacoes.avaliador_id', '=', 'users.id')
+            ->where('avaliacoes.avaliado_id', $user->id)
+            ->select(
+                'avaliacoes.*',
+                'users.id as avaliador_id',
+                'users.name as avaliador_nome',
+                'users.foto as avaliador_foto',
+                'users.tipo as avaliador_tipo'
+            )
+            ->orderBy('avaliacoes.created_at', 'desc')
+            ->get();
+
+        $mediaAvaliacoes = round($avaliacoes->avg('nota') ?? 0, 1);
+        $totalAvaliacoes = $avaliacoes->count();
+
+        return view('perfil', compact(
+            'user',
+            'aba',
+            'minhasVagas',
+            'minhasCandidaturas',
+            'avaliacoes',
+            'mediaAvaliacoes',
+            'totalAvaliacoes'
+        ));
     }
 
     public function update(Request $request)
@@ -109,6 +135,65 @@ class PerfilController extends Controller
             ->orderBy('vagas.id', 'desc')
             ->get();
 
-        return view('perfil-publico', compact('user', 'vagas'));
+        // ✨ Avaliações recebidas
+        $avaliacoes = DB::table('avaliacoes')
+            ->join('users', 'avaliacoes.avaliador_id', '=', 'users.id')
+            ->where('avaliacoes.avaliado_id', $id)
+            ->select(
+                'avaliacoes.*',
+                'users.name as avaliador_nome',
+                'users.foto as avaliador_foto',
+                'users.tipo as avaliador_tipo'
+            )
+            ->orderBy('avaliacoes.created_at', 'desc')
+            ->get();
+
+        // ✨ Média e total
+        $mediaAvaliacoes = round($avaliacoes->avg('nota') ?? 0, 1);
+        $totalAvaliacoes = $avaliacoes->count();
+
+        // ✨ Verifica se o usuário logado pode avaliar
+        $podeAvaliar = false;
+        $vagasAvaliaveis = [];
+
+        if (Auth::check() && Auth::id() != $id) {
+            $vagasAvaliaveis = DB::table('candidaturas')
+                ->join('vagas', 'candidaturas.vaga_id', '=', 'vagas.id')
+                ->where('candidaturas.status', 'aprovado')
+                ->where(function ($q) use ($id) {
+                    $q->where(function ($q2) use ($id) {
+                        $q2->where('candidaturas.usuario_id', Auth::id())
+                            ->where('vagas.usuario_id', $id);
+                    })
+                        ->orWhere(function ($q2) use ($id) {
+                            $q2->where('candidaturas.usuario_id', $id)
+                                ->where('vagas.usuario_id', Auth::id());
+                        });
+                })
+                ->select('vagas.id', 'vagas.titulo')
+                ->distinct()
+                ->get();
+
+            // Remove vagas já avaliadas
+            $vagasAvaliaveis = $vagasAvaliaveis->filter(function ($vaga) use ($id) {
+                return !DB::table('avaliacoes')
+                    ->where('avaliador_id', Auth::id())
+                    ->where('avaliado_id', $id)
+                    ->where('vaga_id', $vaga->id)
+                    ->exists();
+            })->values();
+
+            $podeAvaliar = $vagasAvaliaveis->count() > 0;
+        }
+
+        return view('perfil-publico', compact(
+            'user',
+            'vagas',
+            'avaliacoes',
+            'mediaAvaliacoes',
+            'totalAvaliacoes',
+            'podeAvaliar',
+            'vagasAvaliaveis'
+        ));
     }
 }

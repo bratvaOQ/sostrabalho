@@ -38,7 +38,33 @@ class VagasController extends Controller
             $query->where('vagas.categorias_id', $request->categoria);
         }
 
-        $vagas = $query->orderBy('vagas.id', 'desc')->get();
+        // ✨ ORDENAR POR PROXIMIDADE (com raio)
+        if ($request->filled('lat') && $request->filled('lng')) {
+            $lat = floatval($request->lat);
+            $lng = floatval($request->lng);
+            $raio = $request->filled('raio') ? floatval($request->raio) : null; // km
+
+            $query->selectRaw("
+            (6371 * acos(
+                cos(radians(?)) * cos(radians(vagas.latitude)) *
+                cos(radians(vagas.longitude) - radians(?)) +
+                sin(radians(?)) * sin(radians(vagas.latitude))
+            )) AS distancia
+        ", [$lat, $lng, $lat])
+                ->whereNotNull('vagas.latitude')
+                ->whereNotNull('vagas.longitude');
+
+            // Aplica raio se especificado
+            if ($raio) {
+                $query->havingRaw('distancia <= ?', [$raio]);
+            }
+
+            $query->orderBy('distancia', 'asc');
+        } else {
+            $query->orderBy('vagas.id', 'desc');
+        }
+
+        $vagas = $query->get();
         $categorias = DB::table('categorias')->orderBy('titulo')->get();
 
         $cidadesDisponiveis = DB::table('vagas')
@@ -47,15 +73,20 @@ class VagasController extends Controller
             ->orderBy('cidade')
             ->get();
 
-        // Se está logado, verifica quais vagas o usuário já se candidatou
         $vagasCandidatadas = [];
+        $vagasFavoritadas = [];
         if (Auth::check()) {
             $vagasCandidatadas = DB::table('candidaturas')
-                ->where('usuario_id', Auth::id())     // ✅ corrigido
-                ->pluck('vaga_id')                     // ✅ corrigido
+                ->where('usuario_id', Auth::id())
+                ->pluck('vaga_id')
+                ->toArray();
+
+            $vagasFavoritadas = DB::table('favoritos')
+                ->where('usuario_id', Auth::id())
+                ->pluck('vaga_id')
                 ->toArray();
         }
 
-        return view('vagas', compact('vagas', 'categorias', 'cidadesDisponiveis', 'vagasCandidatadas'));
+        return view('vagas', compact('vagas', 'categorias', 'cidadesDisponiveis', 'vagasCandidatadas', 'vagasFavoritadas'));
     }
 }

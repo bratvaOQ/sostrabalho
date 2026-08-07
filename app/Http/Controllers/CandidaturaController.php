@@ -82,6 +82,16 @@ class CandidaturaController extends Controller
             'updated_at' => now(),
         ]);
 
+        // ✨ ADICIONA AQUI - Notifica o anunciante
+        \App\Http\Controllers\NotificacaoController::criar(
+            $vaga->usuario_id,
+            'nova_candidatura',
+            Auth::user()->name . ' se candidatou à sua vaga "' . $vaga->titulo . '"',
+            '👤',
+            route('anunciar.candidatos', $vagaId),
+            $vagaId
+        );
+
         return redirect()->route('vagas')->with('sucesso', 'Candidatura enviada com sucesso!');
     }
 
@@ -139,6 +149,7 @@ class CandidaturaController extends Controller
     }
 
     // Anunciante muda o status da candidatura (aprovado/rejeitado/pendente)
+    // Anunciante muda o status da candidatura (aprovado/rejeitado/pendente)
     public function atualizarStatus(Request $request, $candidaturaId)
     {
         $request->validate([
@@ -163,6 +174,30 @@ class CandidaturaController extends Controller
                 'status' => $request->status,
                 'updated_at' => now(),
             ]);
+
+        // ✨ ADICIONA AQUI - Notifica o candidato
+        $statusTexto = [
+            'aprovado' => '✅ Sua candidatura foi APROVADA!',
+            'rejeitado' => '❌ Sua candidatura foi rejeitada',
+            'pendente' => '⏳ Sua candidatura voltou para análise',
+        ];
+
+        $iconeTexto = [
+            'aprovado' => '✅',
+            'rejeitado' => '❌',
+            'pendente' => '⏳',
+        ];
+
+        $vagaCompleta = DB::table('vagas')->where('id', $candidatura->vaga_id)->first();
+
+        \App\Http\Controllers\NotificacaoController::criar(
+            $candidatura->usuario_id,
+            'status_candidatura',
+            $statusTexto[$request->status] . ' - Vaga: ' . $vagaCompleta->titulo,
+            $iconeTexto[$request->status],
+            route('perfil', ['aba' => 'candidaturas']),
+            $candidatura->vaga_id
+        );
 
         return redirect()->route('anunciar.candidatos', $candidatura->vaga_id)
             ->with('sucesso', 'Status atualizado com sucesso!');

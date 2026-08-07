@@ -22,6 +22,7 @@ class VagasSeeder extends Seeder
                 'categorias_id' => 1,
                 'usuario_id' => 5, // TechNova
                 'cidade' => 'São Paulo',
+                'bairro' => 'Vila Olímpia',
                 'estado' => 'São Paulo',
                 'sigla' => 'SP',
                 'descricao_resumida' => 'Vaga para desenvolvedor Front-End com experiência em React.',
@@ -58,6 +59,7 @@ class VagasSeeder extends Seeder
                 'categorias_id' => 7,
                 'usuario_id' => 3, // Pedro
                 'cidade' => 'Marília',
+                'bairro' => 'Centro',
                 'estado' => 'São Paulo',
                 'sigla' => 'SP',
                 'descricao_resumida' => 'Ajudante para erguer muro - 2 dias de trabalho.',

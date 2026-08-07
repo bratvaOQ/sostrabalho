@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     inicializarSelectCustom(
         "estado-anunciar-wrapper",
         "estado-anunciar",
-        "sigla-anunciar",
+        "sigla-anunciar", // ← ESSE PARÂMETRO É IMPORTANTE
     );
     inicializarSelectCustom("categoria-anunciar-wrapper", "categoria-anunciar");
 
@@ -203,3 +203,143 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+
+// ═══ RENOVAR VAGA ═══
+document.querySelectorAll(".btn-renovar").forEach((btn) => {
+    btn.addEventListener("click", function () {
+        const vagaId = this.dataset.id;
+        const button = this;
+
+        Confirm.show({
+            title: "Renovar vaga?",
+            message: "A vaga será estendida por mais 30 dias.",
+            type: "info",
+            confirmText: "Sim, renovar",
+            onConfirm: () => {
+                const loading = Loading.btn(button);
+
+                fetch(`/vagas/${vagaId}/renovar`, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-TOKEN": document.querySelector(
+                            'meta[name="csrf-token"]',
+                        )?.content,
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                    },
+                })
+                    .then((r) => r.json())
+                    .then((data) => {
+                        loading.stop();
+                        if (data.success) {
+                            Toast.success(data.message);
+                            setTimeout(() => location.reload(), 1000);
+                        } else {
+                            Toast.error(data.error || "Erro ao renovar");
+                        }
+                    })
+                    .catch(() => {
+                        loading.stop();
+                        Toast.error("Erro de conexão");
+                    });
+            },
+        });
+    });
+});
+
+// ═══ AUTOCOMPLETE DE CIDADES (IBGE) ═══
+const inputCidade = document.getElementById("vaga-cidade");
+const inputSigla = document.getElementById("sigla-anunciar");
+const wrapperEstado = document.getElementById("estado-anunciar-wrapper");
+
+if (inputCidade && inputSigla) {
+    // Criar dropdown de sugestões
+    const sugestoes = document.createElement("ul");
+    sugestoes.className = "sugestoes-cidades";
+    sugestoes.style.display = "none";
+    inputCidade.parentElement.appendChild(sugestoes);
+
+    let timeoutId;
+    let selecionandoCidade = false; // ✨ Flag para evitar loop
+
+    // Função para buscar cidades
+    function buscarCidades() {
+        // Se acabou de selecionar, ignora
+        if (selecionandoCidade) {
+            selecionandoCidade = false;
+            return;
+        }
+
+        const termo = inputCidade.value.trim();
+        const sigla = inputSigla.value;
+
+        clearTimeout(timeoutId);
+
+        if (!sigla) {
+            sugestoes.innerHTML = `<li class="sugestao-item aviso">⚠️ Escolha um estado primeiro</li>`;
+            sugestoes.style.display = "block";
+            return;
+        }
+
+        if (termo.length < 2) {
+            sugestoes.style.display = "none";
+            return;
+        }
+
+        timeoutId = setTimeout(() => {
+            fetch(
+                `/api/cidades/buscar?q=${encodeURIComponent(termo)}&estado=${sigla}`,
+            )
+                .then((r) => r.json())
+                .then((cidades) => {
+                    if (cidades.length === 0) {
+                        sugestoes.innerHTML = `<li class="sugestao-item aviso">Nenhuma cidade encontrada</li>`;
+                        sugestoes.style.display = "block";
+                        return;
+                    }
+
+                    sugestoes.innerHTML = cidades
+                        .map((c) => `<li class="sugestao-item">${c}</li>`)
+                        .join("");
+                    sugestoes.style.display = "block";
+
+                    sugestoes
+                        .querySelectorAll(".sugestao-item:not(.aviso)")
+                        .forEach((item) => {
+                            item.addEventListener("click", () => {
+                                selecionandoCidade = true; // ✨ Marca que tá selecionando
+                                inputCidade.value = item.textContent;
+                                sugestoes.style.display = "none";
+                                sugestoes.innerHTML = ""; // ✨ Limpa sugestões
+                            });
+                        });
+                })
+                .catch(() => {
+                    sugestoes.innerHTML = `<li class="sugestao-item aviso">Erro ao buscar cidades</li>`;
+                    sugestoes.style.display = "block";
+                });
+        }, 300);
+    }
+
+    // Buscar quando digita
+    inputCidade.addEventListener("input", buscarCidades);
+
+    // ✨ IMPORTANTE: Limpar cidade quando muda o estado
+    if (wrapperEstado) {
+        wrapperEstado.querySelectorAll(".select-items li").forEach((li) => {
+            li.addEventListener("click", () => {
+                inputCidade.value = "";
+                sugestoes.style.display = "none";
+                sugestoes.innerHTML = "";
+                Toast.info("Estado alterado! Digite a cidade novamente.");
+            });
+        });
+    }
+
+    // Fechar sugestões ao clicar fora
+    document.addEventListener("click", (e) => {
+        if (!inputCidade.contains(e.target) && !sugestoes.contains(e.target)) {
+            sugestoes.style.display = "none";
+        }
+    });
+}

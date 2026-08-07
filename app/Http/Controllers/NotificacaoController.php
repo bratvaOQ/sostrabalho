@@ -2,54 +2,112 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Notificacao;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class NotificacaoController extends Controller
 {
+    // Lista todas
     public function index()
     {
-        $notificacoes = Auth::user()->notificacoes()
-            ->latest()
+        $notificacoes = DB::table('notificacoes')
+            ->where('usuario_id', Auth::id())
+            ->orderBy('created_at', 'desc')
             ->paginate(15);
 
-        return view('notificacoes.index', compact('notificacoes'));
+        // Marca todas como lidas ao abrir
+        DB::table('notificacoes')
+            ->where('usuario_id', Auth::id())
+            ->where('lida', false)
+            ->update(['lida' => true]);
+
+        return view('notificacoes', compact('notificacoes'));
     }
 
-    public function marcarComoLida($id)
+    // Contador de não lidas (AJAX pro sininho)
+    public function contador()
     {
-        $notificacao = Notificacao::findOrFail($id);
+        $count = DB::table('notificacoes')
+            ->where('usuario_id', Auth::id())
+            ->where('lida', false)
+            ->count();
 
-        if ($notificacao->usuario_id !== Auth::id()) {
-            return response()->json(['error' => 'Não autorizado'], 403);
-        }
+        return response()->json(['count' => $count]);
+    }
 
-        $notificacao->lida = true;
-        $notificacao->save();
+    // Últimas 5 (dropdown)
+    public function ultimas()
+    {
+        $notificacoes = DB::table('notificacoes')
+            ->where('usuario_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get()
+            ->map(function ($n) {
+                $n->tempo = \Carbon\Carbon::parse($n->created_at)->diffForHumans();
+                return $n;
+            });
+
+        return response()->json($notificacoes);
+    }
+
+    // Marca uma como lida
+    public function marcarLida($id)
+    {
+        DB::table('notificacoes')
+            ->where('id', $id)
+            ->where('usuario_id', Auth::id())
+            ->update(['lida' => true]);
 
         return response()->json(['success' => true]);
     }
 
-    public function marcarTodasComoLidas()
+    // Marca TODAS as notificações como lidas
+    public function marcarTodasLidas()
     {
-        Auth::user()->notificacoes()
+        DB::table('notificacoes')
+            ->where('usuario_id', Auth::id())
             ->where('lida', false)
             ->update(['lida' => true]);
 
         return response()->json(['success' => true]);
     }
 
+    // Deleta uma
     public function destroy($id)
     {
-        $notificacao = Notificacao::findOrFail($id);
-
-        if ($notificacao->usuario_id !== Auth::id()) {
-            return response()->json(['error' => 'Não autorizado'], 403);
-        }
-
-        $notificacao->delete();
+        DB::table('notificacoes')
+            ->where('id', $id)
+            ->where('usuario_id', Auth::id())
+            ->delete();
 
         return response()->json(['success' => true]);
+    }
+
+    // Deleta todas
+    public function limparTodas()
+    {
+        DB::table('notificacoes')
+            ->where('usuario_id', Auth::id())
+            ->delete();
+
+        return redirect()->route('notificacoes')->with('sucesso', 'Notificações removidas!');
+    }
+
+    // ═══ MÉTODO AUXILIAR (usado em outros controllers) ═══
+    public static function criar($usuarioId, $tipo, $mensagem, $icone = '🔔', $link = null, $vagaId = null)
+    {
+        DB::table('notificacoes')->insert([
+            'usuario_id' => $usuarioId,
+            'tipo' => $tipo,
+            'mensagem' => $mensagem,
+            'icone' => $icone,
+            'link' => $link,
+            'vaga_id' => $vagaId,
+            'lida' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 }

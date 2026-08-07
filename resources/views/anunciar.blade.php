@@ -4,8 +4,9 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SOS Trabalho - Anunciar Vaga</title>
-    @vite(['resources/css/mainAnu.css', 'resources/js/mainAnu.js'])
+    @vite(['resources/css/mainAnu.css', 'resources/js/mainAnu.js', 'resources/js/components.js', 'resources/css/components.css', 'resources/css/notificacoes.css', 'resources/js/notificacoes.js'])
 </head>
 
 <body>
@@ -17,12 +18,32 @@
         </div>
         <nav>
             <ul>
+                @auth
+                    <li class="nav-notificacoes">
+                        <a href="{{ route('notificacoes') }}" id="btn-notificacoes" title="Notificações">
+                            🔔 <span class="badge-notificacoes" id="badge-notif" style="display:none;">0</span>
+                        </a>
+                        <div class="dropdown-notificacoes" id="dropdown-notif">
+                            <div class="dropdown-header">
+                                <strong>Notificações</strong>
+                                <a href="{{ route('notificacoes') }}">Ver todas</a>
+                            </div>
+                            <div class="dropdown-body" id="dropdown-notif-body">
+                                <p class="dropdown-vazio">Carregando...</p>
+                            </div>
+                        </div>
+                    </li>
+                @endauth
+
                 <li><a href="{{ route('home') }}">Início</a></li>
                 <li><a href="{{ route('vagas') }}">Vagas</a></li>
                 <li><a href="{{ route('empresas') }}">Empresas</a></li>
                 <li><a href="{{ route('perfil') }}">Perfil</a></li>
                 <li><a href="{{ route('anunciar') }}" class="ativo">Anunciar Vaga</a></li>
+
                 @auth
+                    <li><a href="{{ route('favoritos') }}">❤️ Favoritos</a></li>
+                    <li><a href="{{ route('mensagens') }}">💬 Mensagens</a></li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                             @csrf
@@ -126,7 +147,16 @@
                     </label>
                 </div>
 
+                {{-- ✨ NOVO CAMPO: Bairro --}}
+                <label>
+                    Bairro <small>(opcional)</small>
+                    <input id="vaga-bairro" name="bairro" type="text"
+                        placeholder="Ex: Centro, Palmital, Vila Nova..." maxlength="100"
+                        value="{{ old('bairro') }}" />
+                </label>
+
                 <input type="hidden" name="sigla" id="sigla-anunciar" value="{{ old('sigla') }}" />
+
 
                 <label>
                     Categoria
@@ -233,6 +263,7 @@
             </div>
         </div>
     </footer>
+    @include('partials.toasts')
 </body>
 
 </html>

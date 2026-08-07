@@ -2,32 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Avaliacao extends Model
+class Favorito extends Model
 {
-    use HasFactory;
+    protected $table = 'favoritos';
 
-    protected $table = 'avaliacoes';
+    protected $fillable = ['usuario_id', 'vaga_id'];
 
-    protected $fillable = [
-        'avaliador_id',
-        'avaliado_id',
-        'vaga_id',
-        'tipo',
-        'nota',
-        'comentario'
-    ];
-
-    public function avaliador()
+    public function usuario()
     {
-        return $this->belongsTo(User::class, 'avaliador_id');
-    }
-
-    public function avaliado()
-    {
-        return $this->belongsTo(User::class, 'avaliado_id');
+        return $this->belongsTo(User::class, 'usuario_id');
     }
 
     public function vaga()
