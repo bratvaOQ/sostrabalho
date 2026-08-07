@@ -76,7 +76,7 @@
                             @endif
                             <div class="candidato-info">
                                 <h3>
-                                    <a href="{{ route('perfil.publico', $candidato->usuarios_id) }}"
+                                    <a href="{{ route('perfil.publico', $candidato->usuario_id) }}"
                                         class="link-usuario">
                                         {{ $candidato->tipo === 'empresa' ? '🏢' : '👤' }} {{ $candidato->name }}
                                     </a>

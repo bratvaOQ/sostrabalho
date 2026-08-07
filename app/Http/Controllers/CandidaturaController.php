@@ -32,8 +32,8 @@ class CandidaturaController extends Controller
         }
 
         $jaSeCandidatou = DB::table('candidaturas')
-            ->where('vagas_id', $vagaId)
-            ->where('usuarios_id', Auth::id())
+            ->where('vaga_id', $vagaId)
+            ->where('usuario_id', Auth::id())
             ->exists();
 
         if ($jaSeCandidatou) {
@@ -44,10 +44,8 @@ class CandidaturaController extends Controller
     }
 
     // Salva a candidatura
-    // Salva a candidatura
     public function store(Request $request, $vagaId)
     {
-        // Busca a vaga COM os dados da categoria (pra fazer snapshot)
         $vaga = DB::table('vagas')
             ->join('categorias', 'vagas.categorias_id', '=', 'categorias.id')
             ->where('vagas.id', $vagaId)
@@ -63,8 +61,8 @@ class CandidaturaController extends Controller
         }
 
         $jaSeCandidatou = DB::table('candidaturas')
-            ->where('vagas_id', $vagaId)
-            ->where('usuarios_id', Auth::id())
+            ->where('vaga_id', $vagaId)
+            ->where('usuario_id', Auth::id())
             ->exists();
 
         if ($jaSeCandidatou) {
@@ -76,22 +74,10 @@ class CandidaturaController extends Controller
         ]);
 
         DB::table('candidaturas')->insert([
-            'vagas_id' => $vagaId,
-            'usuarios_id' => Auth::id(),
+            'vaga_id' => $vagaId,
+            'usuario_id' => Auth::id(),
             'mensagem' => $request->mensagem,
             'status' => 'pendente',
-
-            // SNAPSHOT — congela os dados da vaga no momento da candidatura
-            'vaga_titulo' => $vaga->titulo,
-            'vaga_categoria' => $vaga->categoria_nome,
-            'vaga_salario' => $vaga->salario,
-            'vaga_cidade' => $vaga->cidade,
-            'vaga_sigla' => $vaga->sigla,
-            'vaga_descricao_resumida' => $vaga->descricao_resumida,
-            'vaga_descricao_completa' => $vaga->descricao_completa,
-            'vaga_requisito' => $vaga->requisito,
-            'vaga_beneficio' => $vaga->beneficio,
-
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -104,7 +90,7 @@ class CandidaturaController extends Controller
     {
         $candidatura = DB::table('candidaturas')
             ->where('id', $candidaturaId)
-            ->where('usuarios_id', Auth::id())
+            ->where('usuario_id', Auth::id())
             ->first();
 
         if (!$candidatura) {
@@ -132,10 +118,11 @@ class CandidaturaController extends Controller
         }
 
         $candidatos = DB::table('candidaturas')
-            ->join('users', 'candidaturas.usuarios_id', '=', 'users.id')
-            ->where('candidaturas.vagas_id', $vagaId)
+            ->join('users', 'candidaturas.usuario_id', '=', 'users.id')
+            ->where('candidaturas.vaga_id', $vagaId)
             ->select(
                 'candidaturas.*',
+                'users.id as usuario_id',
                 'users.name',
                 'users.email',
                 'users.cargo',
@@ -158,9 +145,8 @@ class CandidaturaController extends Controller
             'status' => 'required|in:pendente,aprovado,rejeitado',
         ]);
 
-        // Busca a candidatura + vaga pra confirmar que é o dono
         $candidatura = DB::table('candidaturas')
-            ->join('vagas', 'candidaturas.vagas_id', '=', 'vagas.id')
+            ->join('vagas', 'candidaturas.vaga_id', '=', 'vagas.id')
             ->where('candidaturas.id', $candidaturaId)
             ->where('vagas.usuario_id', Auth::id())
             ->select('candidaturas.*', 'vagas.id as vaga_id')
@@ -181,11 +167,12 @@ class CandidaturaController extends Controller
         return redirect()->route('anunciar.candidatos', $candidatura->vaga_id)
             ->with('sucesso', 'Status atualizado com sucesso!');
     }
+
     // Cancela TODAS as candidaturas do usuário logado
     public function limparTodas()
     {
         DB::table('candidaturas')
-            ->where('usuarios_id', Auth::id())
+            ->where('usuario_id', Auth::id())
             ->delete();
 
         return redirect()->route('perfil', ['aba' => 'candidaturas'])

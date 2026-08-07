@@ -51,8 +51,8 @@ class VagasController extends Controller
         $vagasCandidatadas = [];
         if (Auth::check()) {
             $vagasCandidatadas = DB::table('candidaturas')
-                ->where('usuarios_id', Auth::id())
-                ->pluck('vagas_id')
+                ->where('usuario_id', Auth::id())     // ✅ corrigido
+                ->pluck('vaga_id')                     // ✅ corrigido
                 ->toArray();
         }
 
