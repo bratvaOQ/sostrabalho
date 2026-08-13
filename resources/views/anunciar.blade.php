@@ -42,8 +42,8 @@
                 <li><a href="{{ route('anunciar') }}" class="ativo">Anunciar Vaga</a></li>
 
                 @auth
-                    <li><a href="{{ route('favoritos') }}">❤️ Favoritos</a></li>
-                    <li><a href="{{ route('mensagens') }}">💬 Mensagens</a></li>
+                    <li><a href="{{ route('favoritos') }}">Favoritos</a></li>
+                    <li><a href="{{ route('mensagens') }}">Mensagens</a></li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                             @csrf
