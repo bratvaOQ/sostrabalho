@@ -9,7 +9,7 @@ class VagasSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('vagas')->insert([
+        $vagas = [
             [
                 'titulo' => 'Desenvolvedor de Front-End',
                 'empresa' => 'TechNova Soluções',
@@ -20,11 +20,13 @@ class VagasSeeder extends Seeder
                 'expires_at' => now()->addDays(30),
                 'is_expired' => false,
                 'categorias_id' => 1,
-                'usuario_id' => 5, // TechNova
+                'usuario_id' => 5,
                 'cidade' => 'São Paulo',
                 'bairro' => 'Vila Olímpia',
                 'estado' => 'São Paulo',
                 'sigla' => 'SP',
+                'latitude' => -23.5955,
+                'longitude' => -46.6867,
                 'descricao_resumida' => 'Vaga para desenvolvedor Front-End com experiência em React.',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -39,10 +41,13 @@ class VagasSeeder extends Seeder
                 'expires_at' => now()->addDays(45),
                 'is_expired' => false,
                 'categorias_id' => 2,
-                'usuario_id' => 5, // TechNova
+                'usuario_id' => 5,
                 'cidade' => 'Campinas',
+                'bairro' => null,
                 'estado' => 'São Paulo',
                 'sigla' => 'SP',
+                'latitude' => -22.9099,
+                'longitude' => -47.0626,
                 'descricao_resumida' => 'Suporte técnico para usuários internos.',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -57,11 +62,13 @@ class VagasSeeder extends Seeder
                 'expires_at' => now()->addDays(7),
                 'is_expired' => false,
                 'categorias_id' => 7,
-                'usuario_id' => 3, // Pedro
+                'usuario_id' => 3,
                 'cidade' => 'Marília',
                 'bairro' => 'Centro',
                 'estado' => 'São Paulo',
                 'sigla' => 'SP',
+                'latitude' => -22.2154,
+                'longitude' => -49.9457,
                 'descricao_resumida' => 'Ajudante para erguer muro - 2 dias de trabalho.',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -76,10 +83,13 @@ class VagasSeeder extends Seeder
                 'expires_at' => now()->addDays(20),
                 'is_expired' => false,
                 'categorias_id' => 4,
-                'usuario_id' => 4, // Padaria
+                'usuario_id' => 4,
                 'cidade' => 'Marília',
+                'bairro' => null,
                 'estado' => 'São Paulo',
                 'sigla' => 'SP',
+                'latitude' => -22.2154,
+                'longitude' => -49.9457,
                 'descricao_resumida' => 'Padeiro para turno da madrugada.',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -94,14 +104,22 @@ class VagasSeeder extends Seeder
                 'expires_at' => now()->addDays(15),
                 'is_expired' => false,
                 'categorias_id' => 10,
-                'usuario_id' => 4, // Padaria
+                'usuario_id' => 4,
                 'cidade' => 'Marília',
+                'bairro' => null,
                 'estado' => 'São Paulo',
                 'sigla' => 'SP',
+                'latitude' => -22.2154,
+                'longitude' => -49.9457,
                 'descricao_resumida' => 'Atendente para balcão da padaria.',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
-        ]);
+        ];
+
+        // ✨ Insere UM por UM (evita erro do SQLite)
+        foreach ($vagas as $vaga) {
+            DB::table('vagas')->insert($vaga);
+        }
     }
 }

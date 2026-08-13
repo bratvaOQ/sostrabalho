@@ -38,6 +38,7 @@ body {
     display: flex;
     gap: 20px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .navbar a {
@@ -103,7 +104,6 @@ body {
     color: #2e58a4;
 }
 
-/* Info do anunciante */
 .anunciante-info {
     text-align: center;
     color: #1c3973;
@@ -137,6 +137,7 @@ body {
     color: #2e58a4;
     font-weight: 500;
     font-size: 14px;
+    position: relative;
 }
 
 .form-anunciar input,
@@ -165,7 +166,6 @@ body {
     box-shadow: 0 0 4px rgba(46, 88, 164, 0.5);
 }
 
-/* Localização lado a lado */
 .localizacao-group {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -178,6 +178,7 @@ body {
     gap: 15px;
     justify-content: center;
     margin-top: 15px;
+    flex-wrap: wrap;
 }
 
 .perfil-actions button {
@@ -248,18 +249,21 @@ body {
 .vaga-item h3 {
     color: #2e58a4;
     margin-bottom: 5px;
+    word-wrap: break-word;
 }
 
 .vaga-empresa {
     font-size: 14px;
     color: #1c3973;
     margin-bottom: 8px;
+    word-wrap: break-word;
 }
 
 .vaga-desc {
     font-size: 14px;
     margin-bottom: 8px;
     color: #333;
+    word-wrap: break-word;
 }
 
 .vaga-salario {
@@ -272,6 +276,7 @@ body {
     display: flex;
     gap: 10px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .btn-editar {
@@ -283,6 +288,7 @@ body {
     font-weight: 500;
     transition: 0.3s;
     display: inline-block;
+    text-align: center;
 }
 
 .btn-editar:hover {
@@ -451,30 +457,7 @@ body {
     height: auto;
 }
 
-@media (max-width: 768px) {
-    .localizacao-group {
-        grid-template-columns: 1fr;
-    }
-
-    .vaga-btns {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .footer-content {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .footer-left {
-        justify-content: center;
-        margin-bottom: 10px;
-    }
-
-    .footer-center {
-        margin: 10px 0;
-    }
-}
+/* ═══ EXTRAS ═══ */
 .btn-cancelar {
     padding: 12px 25px;
     background: #e8f0ff;
@@ -491,7 +474,7 @@ body {
     background: #2e58a4;
     color: #fff;
 }
-/* Corrige alerta "preencha este campo" atrás do header */
+
 input:invalid,
 select:invalid,
 textarea:invalid {
@@ -503,7 +486,7 @@ select,
 textarea {
     scroll-margin-top: 130px;
 }
-/* Campo com erro (borda vermelha + tremida) */
+
 .form-anunciar .campo-erro,
 .form-anunciar .select-selected.campo-erro {
     border-color: #b71c1c !important;
@@ -523,6 +506,7 @@ textarea {
         transform: translateX(5px);
     }
 }
+
 .btn-candidatos {
     padding: 8px 16px;
     background: #2e58a4;
@@ -534,12 +518,13 @@ textarea {
     display: inline-block;
     font-size: 14px;
     font-family: "Poppins", sans-serif;
+    text-align: center;
 }
 
 .btn-candidatos:hover {
     background: #1c3973;
 }
-/* Link do nome do usuário */
+
 .link-usuario {
     color: inherit;
     text-decoration: none;
@@ -551,8 +536,8 @@ textarea {
     color: #1c3973;
     border-bottom-color: #1c3973;
 }
-/* ═══ PÁGINA DE CANDIDATOS ═══ */
 
+/* ═══ PÁGINA DE CANDIDATOS ═══ */
 .btn-voltar {
     display: inline-block;
     color: #2e58a4;
@@ -578,6 +563,7 @@ textarea {
     color: #2e58a4;
     margin-bottom: 5px;
     font-size: 20px;
+    word-wrap: break-word;
 }
 
 .vaga-info-topo p {
@@ -627,19 +613,20 @@ textarea {
     flex-wrap: wrap;
 }
 
-.candidato-avatar {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #2e58a4;
-    flex-shrink: 0;
-}
-
+.candidato-avatar,
 .candidato-iniciais {
     width: 80px;
     height: 80px;
     border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.candidato-avatar {
+    object-fit: cover;
+    border: 3px solid #2e58a4;
+}
+
+.candidato-iniciais {
     background: linear-gradient(135deg, #2e58a4, #1c3973);
     color: #fff;
     display: flex;
@@ -648,7 +635,6 @@ textarea {
     font-size: 26px;
     font-weight: 700;
     border: 3px solid #2e58a4;
-    flex-shrink: 0;
 }
 
 .candidato-info {
@@ -660,6 +646,7 @@ textarea {
     color: #2e58a4;
     margin-bottom: 5px;
     font-size: 18px;
+    word-wrap: break-word;
 }
 
 .candidato-cargo {
@@ -677,6 +664,7 @@ textarea {
 .candidato-email {
     color: #555;
     font-size: 13px;
+    word-wrap: break-word;
 }
 
 .candidato-status {
@@ -729,6 +717,7 @@ textarea {
     font-size: 14px;
     line-height: 1.5;
     margin: 0;
+    word-wrap: break-word;
 }
 
 .candidato-data {
@@ -738,23 +727,7 @@ textarea {
     text-align: right;
 }
 
-@media (max-width: 768px) {
-    .candidato-header {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-    }
-
-    .candidato-info {
-        text-align: center;
-    }
-
-    .candidato-data {
-        text-align: center;
-    }
-}
-/* ═══ BOTÕES DE STATUS DA CANDIDATURA ═══ */
-
+/* ═══ BOTÕES DE STATUS ═══ */
 .form-status {
     display: flex;
     gap: 8px;
@@ -773,7 +746,6 @@ textarea {
     background: #fff;
 }
 
-/* Pendente */
 .btn-status-pendente {
     color: #856404;
     border-color: #ffc107;
@@ -785,7 +757,6 @@ textarea {
     color: #fff;
 }
 
-/* Aprovado */
 .btn-status-aprovado {
     color: #155724;
     border-color: #28a745;
@@ -797,7 +768,6 @@ textarea {
     color: #fff;
 }
 
-/* Rejeitado */
 .btn-status-rejeitado {
     color: #721c24;
     border-color: #dc3545;
@@ -807,16 +777,6 @@ textarea {
 .btn-status-rejeitado.ativo {
     background: #dc3545;
     color: #fff;
-}
-
-@media (max-width: 768px) {
-    .candidato-status {
-        width: 100%;
-    }
-
-    .form-status {
-        justify-content: center;
-    }
 }
 
 /* ═══ EXPIRAÇÃO DE VAGAS ═══ */
@@ -886,7 +846,7 @@ textarea {
     cursor: not-allowed;
 }
 
-/* ═══ AUTOCOMPLETE CIDADES ═══ */
+/* ═══ AUTOCOMPLETE CIDADES/BAIRROS ═══ */
 .sugestoes-cidades {
     position: absolute;
     top: 100%;
@@ -917,11 +877,6 @@ textarea {
     color: #2e58a4;
 }
 
-/* Precisa disso para o dropdown funcionar */
-.form-anunciar label {
-    position: relative;
-}
-
 .sugestao-item.aviso {
     color: #856404;
     background: #fff3cd;
@@ -934,6 +889,7 @@ textarea {
     color: #856404;
 }
 
+/* ═══ BOTÕES CONVERSAR ═══ */
 .btn-conversar,
 .btn-conversar-candidato {
     display: inline-block;
@@ -946,10 +902,211 @@ textarea {
     font-size: 14px;
     transition: 0.3s;
     font-family: "Poppins", sans-serif;
+    text-align: center;
 }
 
 .btn-conversar:hover,
 .btn-conversar-candidato:hover {
     background: #059669;
     transform: translateY(-2px);
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - TABLET (até 900px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+    body {
+        padding-top: 120px;
+    }
+
+    .navbar {
+        padding: 12px 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .navbar ul {
+        justify-content: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .logo img {
+        width: 55px;
+    }
+
+    .anunciar-section {
+        padding: 25px 20px;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE (até 768px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    .localizacao-group {
+        grid-template-columns: 1fr;
+    }
+
+    .vaga-btns {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .vaga-btns > * {
+        width: 100%;
+        text-align: center;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .footer-left {
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .footer-center {
+        margin: 10px 0;
+    }
+
+    .candidato-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .candidato-info {
+        text-align: center;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .candidato-data {
+        text-align: center;
+    }
+
+    .candidato-status {
+        width: 100%;
+    }
+
+    .form-status {
+        justify-content: center;
+    }
+
+    .btn-status {
+        flex: 1;
+        min-width: 100px;
+    }
+
+    .perfil-actions {
+        flex-direction: column;
+    }
+
+    .perfil-actions button,
+    .perfil-actions a {
+        width: 100%;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE PEQUENO (até 480px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+    body {
+        padding-top: 140px;
+    }
+
+    .main-container {
+        padding: 0 15px;
+        margin: 20px auto;
+    }
+
+    .navbar {
+        padding: 10px 15px;
+    }
+
+    .navbar ul {
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .anunciar-section {
+        padding: 20px 15px;
+        border-radius: 12px;
+    }
+
+    .anunciar-section h1 {
+        font-size: 22px;
+    }
+
+    .anunciante-info {
+        font-size: 13px;
+        padding: 8px;
+    }
+
+    .form-anunciar input,
+    .form-anunciar textarea,
+    .form-anunciar select {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .form-anunciar label {
+        font-size: 13px;
+    }
+
+    .vaga-item {
+        padding: 15px;
+    }
+
+    .vaga-item h3 {
+        font-size: 16px;
+    }
+
+    .candidato-card {
+        padding: 15px;
+    }
+
+    .candidato-avatar,
+    .candidato-iniciais {
+        width: 70px;
+        height: 70px;
+    }
+
+    .candidato-iniciais {
+        font-size: 22px;
+    }
+
+    .candidato-info h3 {
+        font-size: 16px;
+    }
+
+    .form-status {
+        flex-direction: column;
+    }
+
+    .btn-status {
+        width: 100%;
+    }
+
+    .vaga-info-topo {
+        padding: 12px 15px;
+    }
+
+    .vaga-info-topo h2 {
+        font-size: 18px;
+    }
+
+    .btn-editar,
+    .btn-excluir,
+    .btn-candidatos,
+    .btn-renovar,
+    .btn-conversar,
+    .btn-conversar-candidato {
+        width: 100%;
+        display: block;
+    }
 }

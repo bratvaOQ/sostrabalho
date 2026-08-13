@@ -23,27 +23,27 @@ class MensagemController extends Controller
         $placeholders = implode(',', array_fill(0, count($usuariosPermitidos), '?'));
 
         $conversas = DB::select("
-            SELECT 
-                u.id as usuario_id,
-                u.name as usuario_nome,
-                u.tipo as usuario_tipo,
-                u.foto as usuario_foto,
-                COALESCE(MAX(m.created_at), NOW()) as ultima_mensagem_data,
-                (SELECT mensagem FROM mensagens 
-                 WHERE (remetente_id = ? AND destinatario_id = u.id) 
-                    OR (remetente_id = u.id AND destinatario_id = ?)
-                 ORDER BY created_at DESC LIMIT 1) as ultima_mensagem,
-                (SELECT COUNT(*) FROM mensagens 
-                 WHERE remetente_id = u.id AND destinatario_id = ? AND lida = 0) as nao_lidas
-            FROM users u
-            LEFT JOIN mensagens m ON (
-                (m.remetente_id = u.id AND m.destinatario_id = ?) OR
-                (m.destinatario_id = u.id AND m.remetente_id = ?)
-            )
-            WHERE u.id IN ({$placeholders})
-            GROUP BY u.id, u.name, u.tipo, u.foto
-            ORDER BY ultima_mensagem_data DESC
-        ", array_merge([$userId, $userId, $userId, $userId, $userId], $usuariosPermitidos));
+        SELECT 
+            u.id as usuario_id,
+            u.name as usuario_nome,
+            u.tipo as usuario_tipo,
+            u.foto as usuario_foto,
+            COALESCE(MAX(m.created_at), datetime('now')) as ultima_mensagem_data,
+            (SELECT mensagem FROM mensagens 
+             WHERE (remetente_id = ? AND destinatario_id = u.id) 
+                OR (remetente_id = u.id AND destinatario_id = ?)
+             ORDER BY created_at DESC LIMIT 1) as ultima_mensagem,
+            (SELECT COUNT(*) FROM mensagens 
+             WHERE remetente_id = u.id AND destinatario_id = ? AND lida = 0) as nao_lidas
+        FROM users u
+        LEFT JOIN mensagens m ON (
+            (m.remetente_id = u.id AND m.destinatario_id = ?) OR
+            (m.destinatario_id = u.id AND m.remetente_id = ?)
+        )
+        WHERE u.id IN ({$placeholders})
+        GROUP BY u.id, u.name, u.tipo, u.foto
+        ORDER BY ultima_mensagem_data DESC
+    ", array_merge([$userId, $userId, $userId, $userId, $userId], $usuariosPermitidos));
 
         return view('mensagens', compact('conversas'));
     }

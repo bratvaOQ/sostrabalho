@@ -39,6 +39,7 @@ body {
     display: flex;
     gap: 20px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .navbar a {
@@ -125,6 +126,7 @@ body {
     padding: 30px;
     border-radius: 15px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    max-width: 90%;
 }
 
 .hero-content h1 {
@@ -137,6 +139,7 @@ body {
     display: flex;
     justify-content: center;
     gap: 10px;
+    flex-wrap: wrap;
 }
 
 .search-box input {
@@ -144,6 +147,7 @@ body {
     border-radius: 8px;
     border: 1px solid #c7d7f5;
     width: 280px;
+    max-width: 100%;
     font-family: "Poppins", sans-serif;
     font-size: 15px;
 }
@@ -232,6 +236,7 @@ body {
     font-weight: 500;
     font-size: 14px;
     color: #1c3973;
+    word-wrap: break-word;
 }
 
 /* ═══ EMPRESAS ═══ */
@@ -324,6 +329,7 @@ body {
     color: #333;
     line-height: 1.5;
     font-size: 14px;
+    word-wrap: break-word;
 }
 
 /* ═══ FOOTER ═══ */
@@ -359,41 +365,232 @@ body {
     height: auto;
 }
 
-@media (max-width: 768px) {
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - TABLET (até 900px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+    body {
+        padding-top: 120px;
+    }
+
     .navbar {
-        flex-direction: column;
+        padding: 12px 20px;
+        flex-wrap: wrap;
         gap: 10px;
-        padding: 15px 20px;
     }
 
     .navbar ul {
-        flex-wrap: wrap;
         justify-content: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .logo img {
+        width: 55px;
+    }
+
+    .hero {
+        height: 350px;
+    }
+
+    .hero-content h1 {
+        font-size: 1.8rem;
+    }
+
+    .categorias,
+    .empresas,
+    .depoimento {
+        padding: 50px 20px;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE (até 768px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    body {
+        padding-top: 140px;
+    }
+
+    .navbar {
+        padding: 10px 15px;
+    }
+
+    .navbar ul {
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .hero {
+        height: 300px;
+    }
+
+    .hero-content {
+        padding: 20px 25px;
+        max-width: 92%;
     }
 
     .hero-content h1 {
         font-size: 1.5rem;
+        margin-bottom: 15px;
     }
 
     .search-box {
         flex-direction: column;
+        width: 100%;
     }
 
     .search-box input {
         width: 100%;
     }
 
+    .search-box button {
+        width: 100%;
+    }
+
+    .categorias h2,
+    .empresas h2,
+    .depoimento h2 {
+        font-size: 1.5rem;
+        margin-bottom: 30px;
+    }
+
     .categorias-container {
         grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .categoria {
+        padding: 20px 12px;
+    }
+
+    .categoria-icone {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+
+    .empresas-container {
+        gap: 25px;
+    }
+
+    .empresas-container img {
+        width: 120px;
     }
 
     .depoimentodousuario {
         flex-direction: column;
         text-align: center;
+        padding: 20px;
+        max-width: 90%;
     }
 
     .footer-content {
         flex-direction: column;
         text-align: center;
+    }
+
+    .footer-left {
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .footer-center {
+        margin: 10px 0;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE PEQUENO (até 480px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+    body {
+        padding-top: 160px;
+    }
+
+    .hero {
+        height: 280px;
+    }
+
+    .hero-content {
+        padding: 18px 20px;
+    }
+
+    .hero-content h1 {
+        font-size: 1.25rem;
+        margin-bottom: 12px;
+    }
+
+    .search-box input,
+    .search-box button {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .categorias,
+    .empresas,
+    .depoimento {
+        padding: 40px 15px;
+    }
+
+    .categorias h2,
+    .empresas h2,
+    .depoimento h2 {
+        font-size: 1.3rem;
+        margin-bottom: 25px;
+    }
+
+    .categorias-container {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .categoria {
+        padding: 18px 10px;
+    }
+
+    .categoria-icone {
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+    }
+
+    .categoria p {
+        font-size: 12px;
+    }
+
+    .empresas-container {
+        gap: 15px;
+    }
+
+    .empresas-container img {
+        width: 100px;
+        padding: 15px;
+    }
+
+    .depoimentodousuario {
+        padding: 18px;
+        gap: 15px;
+    }
+
+    .depoimentodousuario img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .depoimentodousuario h3 {
+        font-size: 15px;
+    }
+
+    .depoimentodousuario .cargo {
+        font-size: 12px;
+    }
+
+    .depoimentodousuario .texto {
+        font-size: 13px;
+    }
+
+    .footer {
+        padding: 12px 20px;
     }
 }

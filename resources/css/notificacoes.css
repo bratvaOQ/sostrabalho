@@ -131,6 +131,7 @@
     color: #333;
     margin-bottom: 4px;
     line-height: 1.4;
+    word-wrap: break-word;
 }
 
 .notif-tempo {
@@ -150,6 +151,8 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
 .notif-header-page h1 {
@@ -207,9 +210,173 @@
     padding: 4px 8px;
     border-radius: 4px;
     transition: 0.2s;
+    flex-shrink: 0;
 }
 
 .btn-deletar-notif:hover {
     background: #f8d7da;
     color: #dc3545;
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - TABLET (até 900px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+    .dropdown-notificacoes {
+        width: 320px;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE (até 768px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    #btn-notificacoes {
+        padding: 5px 10px;
+        font-size: 14px;
+    }
+
+    .badge-notificacoes {
+        font-size: 10px;
+        padding: 1px 5px;
+        min-width: 18px;
+    }
+
+    /* Dropdown ocupa mais espaço no mobile */
+    .dropdown-notificacoes {
+        position: fixed;
+        top: 60px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .dropdown-header {
+        padding: 10px 14px;
+    }
+
+    .dropdown-header strong {
+        font-size: 13px;
+    }
+
+    .dropdown-body {
+        max-height: 350px;
+    }
+
+    .notif-item {
+        padding: 10px 14px;
+    }
+
+    .notif-icone {
+        font-size: 18px;
+    }
+
+    .notif-mensagem {
+        font-size: 12px;
+    }
+
+    /* Página de notificações */
+    .notif-page {
+        padding: 15px;
+        margin: 20px auto;
+    }
+
+    .notif-header-page {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .notif-header-page h1 {
+        font-size: 22px;
+    }
+
+    .btn-limpar-notif {
+        width: 100%;
+    }
+
+    .notif-lista .notif-item {
+        padding: 12px 15px;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE PEQUENO (até 480px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+    #btn-notificacoes {
+        padding: 4px 8px;
+        font-size: 13px;
+    }
+
+    .badge-notificacoes {
+        font-size: 9px;
+        padding: 1px 4px;
+        min-width: 16px;
+    }
+
+    .dropdown-notificacoes {
+        top: 55px;
+        right: 5px;
+        left: 5px;
+        border-radius: 8px;
+    }
+
+    .dropdown-header {
+        padding: 10px 12px;
+    }
+
+    .dropdown-body {
+        max-height: 300px;
+    }
+
+    .notif-item {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .notif-icone {
+        font-size: 16px;
+    }
+
+    .notif-mensagem {
+        font-size: 12px;
+    }
+
+    .notif-tempo {
+        font-size: 10px;
+    }
+
+    .notif-page {
+        padding: 12px;
+        margin: 15px auto;
+    }
+
+    .notif-header-page h1 {
+        font-size: 20px;
+    }
+
+    .btn-limpar-notif {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .notif-vazio {
+        padding: 40px 15px;
+    }
+
+    .notif-vazio p {
+        font-size: 14px;
+    }
+
+    .notif-lista .notif-item {
+        padding: 10px 12px;
+    }
+
+    .btn-deletar-notif {
+        font-size: 14px;
+        padding: 3px 6px;
+    }
 }

@@ -46,11 +46,13 @@ class FavoritoController extends Controller
 
     public function index()
     {
+        $userId = Auth::id();
+
         $favoritos = DB::table('favoritos')
             ->join('vagas', 'favoritos.vaga_id', '=', 'vagas.id')
             ->join('categorias', 'vagas.categorias_id', '=', 'categorias.id')
             ->join('users', 'vagas.usuario_id', '=', 'users.id')
-            ->where('favoritos.usuario_id', Auth::id())
+            ->where('favoritos.usuario_id', $userId)
             ->select(
                 'vagas.*',
                 'categorias.titulo as categoria_nome',
@@ -61,6 +63,12 @@ class FavoritoController extends Controller
             ->orderBy('favoritos.created_at', 'desc')
             ->get();
 
-        return view('favoritos', compact('favoritos'));
+        // ✨ NOVO: Pega vagas que o usuário já se candidatou
+        $vagasCandidatadas = DB::table('candidaturas')
+            ->where('usuario_id', $userId)
+            ->pluck('vaga_id')
+            ->toArray();
+
+        return view('favoritos', compact('favoritos', 'vagasCandidatadas'));
     }
 }

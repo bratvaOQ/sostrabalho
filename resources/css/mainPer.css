@@ -43,6 +43,7 @@ body {
     list-style: none;
     gap: 20px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .navbar a {
@@ -264,7 +265,6 @@ body {
     box-shadow: 0 0 4px rgba(46, 88, 164, 0.5);
 }
 
-/* Cidade + Estado + Sigla lado a lado */
 .localizacao-perfil {
     display: grid;
     grid-template-columns: 2fr 2fr 1fr;
@@ -277,6 +277,7 @@ body {
     justify-content: center;
     gap: 15px;
     margin-top: 10px;
+    flex-wrap: wrap;
 }
 
 .perfil-actions button {
@@ -320,6 +321,7 @@ body {
     background: #f8faff;
     transition: 0.3s;
     border-bottom: 3px solid transparent;
+    font-size: 14px;
 }
 
 .aba-btn:hover {
@@ -382,12 +384,14 @@ body {
 .item-lista h3 {
     color: #2e58a4;
     margin-bottom: 8px;
+    word-wrap: break-word;
 }
 
 .item-info {
     font-size: 13px;
     color: #1c3973;
     margin-bottom: 8px;
+    word-wrap: break-word;
 }
 
 .item-desc {
@@ -395,6 +399,7 @@ body {
     color: #555;
     margin-bottom: 8px;
     line-height: 1.5;
+    word-wrap: break-word;
 }
 
 .item-salario {
@@ -425,6 +430,7 @@ body {
     display: flex;
     gap: 10px;
     margin-top: 10px;
+    flex-wrap: wrap;
 }
 
 .btn-editar {
@@ -437,6 +443,7 @@ body {
     transition: 0.3s;
     font-size: 13px;
     display: inline-block;
+    text-align: center;
 }
 
 .btn-editar:hover {
@@ -484,43 +491,7 @@ body {
     height: auto;
 }
 
-@media (max-width: 768px) {
-    .navbar {
-        flex-direction: column;
-        gap: 10px;
-        padding: 15px 20px;
-    }
-
-    .navbar ul {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .perfil-card {
-        padding: 20px;
-    }
-
-    .localizacao-perfil {
-        grid-template-columns: 1fr;
-    }
-
-    .abas-botoes {
-        flex-direction: column;
-    }
-
-    .aba-btn {
-        border-bottom: 1px solid #c7d7f5;
-    }
-
-    .aba-btn.ativa {
-        border-bottom-color: #2e58a4;
-    }
-
-    .footer-content {
-        flex-direction: column;
-        text-align: center;
-    }
-}
+/* ═══ BOTÕES EXTRAS ═══ */
 .btn-candidatos {
     padding: 6px 14px;
     background: #2e58a4;
@@ -532,11 +503,13 @@ body {
     font-size: 13px;
     display: inline-block;
     font-family: "Poppins", sans-serif;
+    text-align: center;
 }
 
 .btn-candidatos:hover {
     background: #1c3973;
 }
+
 .btn-excluir {
     padding: 6px 14px;
     background: #b71c1c;
@@ -553,7 +526,8 @@ body {
 .btn-excluir:hover {
     background: #7f1010;
 }
-/* Botão voltar */
+
+/* ═══ PERFIL PÚBLICO ═══ */
 .btn-voltar-perfil {
     display: inline-block;
     color: #2e58a4;
@@ -567,13 +541,11 @@ body {
     color: #1c3973;
 }
 
-/* Avatar sem hover (perfil público não deixa trocar) */
 .perfil-avatar-container.sem-hover:hover .avatar-overlay {
     opacity: 0;
     display: none;
 }
 
-/* Dados públicos (visualização) */
 .dados-publicos {
     display: flex;
     flex-direction: column;
@@ -601,8 +573,9 @@ body {
     font-size: 15px;
     line-height: 1.5;
     margin: 0;
+    word-wrap: break-word;
 }
-/* Link do nome do usuário */
+
 .link-usuario {
     color: inherit;
     text-decoration: none;
@@ -614,7 +587,8 @@ body {
     color: #1c3973;
     border-bottom-color: #1c3973;
 }
-/* Header do item com status */
+
+/* ═══ HEADER DO ITEM ═══ */
 .item-header {
     display: flex;
     justify-content: space-between;
@@ -629,7 +603,6 @@ body {
     flex: 1;
 }
 
-/* Status badges */
 .status-badge {
     display: inline-block;
     padding: 6px 14px;
@@ -653,6 +626,7 @@ body {
     background: #f8d7da;
     color: #721c24;
 }
+
 .header-limpar {
     display: flex;
     justify-content: flex-end;
@@ -679,7 +653,7 @@ body {
     color: #fff;
 }
 
-/* ═══ EXPIRAÇÃO DE VAGAS ═══ */
+/* ═══ EXPIRAÇÃO ═══ */
 .vaga-expiracao {
     display: flex;
     align-items: center;
@@ -746,6 +720,7 @@ body {
     cursor: not-allowed;
 }
 
+/* ═══ BOTÃO CONVERSAR ═══ */
 .btn-conversar,
 .btn-conversar-candidato {
     display: inline-block;
@@ -758,10 +733,194 @@ body {
     font-size: 14px;
     transition: 0.3s;
     font-family: "Poppins", sans-serif;
+    text-align: center;
 }
 
 .btn-conversar:hover,
 .btn-conversar-candidato:hover {
     background: #059669;
     transform: translateY(-2px);
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - TABLET (até 900px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+    body {
+        padding-top: 120px;
+    }
+
+    .navbar {
+        padding: 12px 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .navbar ul {
+        justify-content: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .logo img {
+        width: 55px;
+    }
+
+    .main-container {
+        padding: 30px 15px;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE (até 768px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    body {
+        padding-top: 140px;
+    }
+
+    .navbar {
+        padding: 10px 15px;
+    }
+
+    .navbar ul {
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .perfil-card {
+        padding: 20px;
+    }
+
+    .localizacao-perfil {
+        grid-template-columns: 1fr;
+    }
+
+    .abas-botoes {
+        flex-direction: column;
+    }
+
+    .aba-btn {
+        border-bottom: 1px solid #c7d7f5;
+    }
+
+    .aba-btn.ativa {
+        border-bottom-color: #2e58a4;
+    }
+
+    .aba-conteudo {
+        padding: 20px 15px;
+    }
+
+    .item-btns {
+        flex-direction: column;
+    }
+
+    .item-btns > * {
+        width: 100%;
+        text-align: center;
+    }
+
+    .item-header {
+        flex-direction: column;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .footer-left {
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .footer-center {
+        margin: 10px 0;
+    }
+
+    .perfil-actions {
+        flex-direction: column;
+    }
+
+    .perfil-actions button,
+    .perfil-actions a {
+        width: 100%;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE PEQUENO (até 480px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+    body {
+        padding-top: 160px;
+    }
+
+    .main-container {
+        padding: 20px 12px;
+    }
+
+    .perfil-section h1 {
+        font-size: 22px;
+    }
+
+    .perfil-card {
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    .perfil-avatar-container,
+    .perfil-avatar,
+    .perfil-avatar-iniciais {
+        width: 100px;
+        height: 100px;
+    }
+
+    .perfil-avatar-iniciais {
+        font-size: 32px;
+    }
+
+    .avatar-icon {
+        font-size: 22px;
+    }
+
+    .perfil-tipo {
+        font-size: 13px;
+    }
+
+    .perfil-form input,
+    .perfil-form textarea {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .perfil-form label {
+        font-size: 13px;
+    }
+
+    .item-lista {
+        padding: 15px;
+    }
+
+    .item-lista h3 {
+        font-size: 16px;
+    }
+
+    .aba-btn {
+        padding: 12px 15px;
+        font-size: 13px;
+    }
+
+    .btn-limpar-todas {
+        width: 100%;
+    }
+
+    .header-limpar {
+        justify-content: center;
+    }
+
+    .footer {
+        padding: 12px 20px;
+    }
 }

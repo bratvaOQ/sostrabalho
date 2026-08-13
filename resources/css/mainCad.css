@@ -43,6 +43,7 @@ body {
     list-style: none;
     gap: 20px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .navbar a {
@@ -185,6 +186,7 @@ body {
     transition: 0.3s;
     font-weight: 500;
     color: #2e58a4;
+    font-size: 14px;
 }
 
 .tipo-opcao input[type="radio"] {
@@ -305,38 +307,7 @@ body {
     height: auto;
 }
 
-@media (max-width: 768px) {
-    .navbar {
-        flex-direction: column;
-        gap: 15px;
-        padding: 15px 20px;
-    }
-
-    .navbar ul {
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .tipo-conta {
-        flex-direction: column;
-    }
-
-    .footer-content {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .footer-left {
-        justify-content: center;
-        margin-bottom: 10px;
-    }
-
-    .footer-center {
-        margin: 10px 0;
-    }
-}
 /* ═══ SELECT CUSTOMIZADO ═══ */
-
 .select-custom {
     position: relative;
     width: 100%;
@@ -403,7 +374,6 @@ body {
     padding: 4px 0;
 }
 
-/* Quando não tem espaço embaixo, abre pra cima */
 .select-items.open-up {
     top: auto;
     bottom: calc(100% + 4px);
@@ -432,7 +402,6 @@ body {
     font-weight: 500;
 }
 
-/* Scrollbar bonitinha */
 .select-items::-webkit-scrollbar {
     width: 6px;
 }
@@ -449,7 +418,8 @@ body {
 .select-items::-webkit-scrollbar-thumb:hover {
     background: #2e58a4;
 }
-/* Corrige alerta "preencha este campo" atrás do header */
+
+/* ═══ VALIDAÇÃO ═══ */
 input:invalid,
 select:invalid,
 textarea:invalid {
@@ -461,7 +431,7 @@ select,
 textarea {
     scroll-margin-top: 130px;
 }
-/* Campo com erro (borda vermelha + tremida) */
+
 .form-container .campo-erro,
 .form-container .select-selected.campo-erro {
     border-color: #b71c1c !important;
@@ -481,8 +451,141 @@ textarea {
         transform: translateX(5px);
     }
 }
-/* CNPJ válido (verde) */
+
 .form-container .campo-valido {
     border-color: #28a745 !important;
     box-shadow: 0 0 4px rgba(40, 167, 69, 0.4) !important;
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - TABLET (até 900px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+    body {
+        padding-top: 120px;
+    }
+
+    .navbar {
+        padding: 12px 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .navbar ul {
+        justify-content: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .logo img {
+        width: 55px;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE (até 768px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    body {
+        padding-top: 140px;
+    }
+
+    .navbar {
+        padding: 10px 15px;
+    }
+
+    .navbar ul {
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .tipo-conta {
+        flex-direction: column;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .footer-left {
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .footer-center {
+        margin: 10px 0;
+    }
+
+    .main-content {
+        padding: 30px 15px;
+    }
+
+    .form-container {
+        padding: 30px 20px;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE PEQUENO (até 480px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+    body {
+        padding-top: 160px;
+    }
+
+    .main-content {
+        padding: 20px 15px;
+    }
+
+    .form-container {
+        padding: 25px 15px;
+        border-radius: 12px;
+    }
+
+    .form-container h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .form-container label {
+        font-size: 13px;
+    }
+
+    .form-container input,
+    .form-container select {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .tipo-opcao {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .form-container button[type="submit"] {
+        padding: 12px;
+        font-size: 15px;
+    }
+
+    .link-criar {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+
+    .msg-erro,
+    .msg-sucesso {
+        font-size: 13px;
+        padding: 10px;
+    }
+
+    .select-selected {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .select-items li {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
 }

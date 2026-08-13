@@ -108,7 +108,13 @@
                             </p>
                         </div>
                         <div class="vaga-actions">
-                            <a href="{{ route('candidatar', $vaga->id) }}" class="btn-candidatar">Candidatar-se</a>
+                            @if (Auth::id() == $vaga->usuario_id)
+                                <span class="tag-propria">✓ Sua vaga</span>
+                            @elseif (in_array($vaga->id, $vagasCandidatadas))
+                                <span class="tag-candidatado">✓ Já candidatado</span>
+                            @else
+                                <a href="{{ route('candidatar', $vaga->id) }}" class="btn-candidatar">Candidatar-se</a>
+                            @endif
                         </div>
                     </article>
                 @endforeach

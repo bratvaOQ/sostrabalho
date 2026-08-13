@@ -19,6 +19,7 @@ body {
     padding-top: 100px;
 }
 
+/* ═══ NAVBAR ═══ */
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -41,6 +42,8 @@ body {
     display: flex;
     list-style: none;
     gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
 }
 
 .navbar a {
@@ -67,6 +70,7 @@ body {
     background-color: #1c3973;
 }
 
+/* ═══ MAIN ═══ */
 .main-content {
     flex: 1;
     display: flex;
@@ -108,6 +112,8 @@ body {
     border-radius: 8px;
     border: 1px solid #c7d7f5;
     font-size: 15px;
+    font-family: "Poppins", sans-serif;
+    width: 100%;
 }
 
 .form-container input:focus {
@@ -125,6 +131,8 @@ body {
     font-size: 16px;
     cursor: pointer;
     transition: 0.3s;
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
 }
 
 .form-container button:hover {
@@ -149,6 +157,7 @@ body {
     border-radius: 8px;
     text-decoration: none;
     transition: 0.3s;
+    text-align: center;
 }
 
 .link-criar:hover {
@@ -156,6 +165,7 @@ body {
     color: #fff;
 }
 
+/* ═══ FOOTER ═══ */
 .footer {
     flex-shrink: 0;
     background-color: #e3eeff;
@@ -188,37 +198,7 @@ body {
     height: auto;
 }
 
-@media (max-width: 768px) {
-    .navbar {
-        flex-direction: column;
-        gap: 15px;
-        padding: 15px 20px;
-    }
-
-    .navbar ul {
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .logo img {
-        width: 100px;
-    }
-
-    .footer-content {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .footer-left {
-        justify-content: center;
-        margin-bottom: 10px;
-    }
-
-    .footer-center {
-        margin: 10px 0;
-    }
-}
-/* Campo com erro (borda vermelha + tremida) */
+/* ═══ VALIDAÇÃO ═══ */
 .form-container .campo-erro {
     border-color: #b71c1c !important;
     box-shadow: 0 0 4px rgba(183, 28, 28, 0.4) !important;
@@ -235,5 +215,116 @@ body {
     }
     75% {
         transform: translateX(5px);
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - TABLET (até 900px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+    body {
+        padding-top: 120px;
+    }
+
+    .navbar {
+        padding: 12px 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .navbar ul {
+        justify-content: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .logo img {
+        width: 55px;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE (até 768px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    body {
+        padding-top: 140px;
+    }
+
+    .navbar {
+        padding: 10px 15px;
+    }
+
+    .navbar ul {
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .main-content {
+        padding: 30px 15px;
+    }
+
+    .form-container {
+        padding: 30px 20px;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .footer-left {
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .footer-center {
+        margin: 10px 0;
+    }
+}
+
+/* ═══════════════════════════════════════════════ */
+/* ═══ RESPONSIVO - MOBILE PEQUENO (até 480px) ═══ */
+/* ═══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+    body {
+        padding-top: 160px;
+    }
+
+    .main-content {
+        padding: 20px 15px;
+    }
+
+    .form-container {
+        padding: 25px 15px;
+        border-radius: 12px;
+    }
+
+    .form-container h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .form-container input {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .form-container button {
+        padding: 12px;
+        font-size: 15px;
+    }
+
+    .msg-erro {
+        font-size: 13px;
+    }
+
+    .link-criar {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+
+    .footer {
+        padding: 12px 20px;
     }
 }
