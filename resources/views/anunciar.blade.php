@@ -260,6 +260,7 @@
             </div>
             <div class="footer-center">
                 <p>© 2025 SOS Trabalho. Todos os direitos reservados.</p>
+                @include('partials.footer-links')
             </div>
         </div>
     </footer>

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
-use App\Models\Vaga;
+use App\Services\EmpresasService;
 
 class HomeController extends Controller
 {
@@ -11,6 +11,9 @@ class HomeController extends Controller
     {
         $categorias = Categoria::all();
 
-        return view('home', compact('categorias'));
+        // Até 6 empresas reais (as com mais vagas abertas aparecem primeiro)
+        $empresas = EmpresasService::listar(6);
+
+        return view('home', compact('categorias', 'empresas'));
     }
 }

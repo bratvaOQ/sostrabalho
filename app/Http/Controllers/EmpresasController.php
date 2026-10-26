@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Services\EmpresasService;
 
 class EmpresasController extends Controller
 {
+    // Empresas REAIS cadastradas (usuários do tipo "empresa")
     public function empresas()
     {
-        return view('empresas');
+        $empresas = EmpresasService::listar();
+
+        return view('empresas', compact('empresas'));
     }
 }

@@ -7,6 +7,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SOS Trabalho - Empresas Parceiras</title>
     @vite(['resources/css/mainEmp.css', 'resources/js/components.js', 'resources/css/components.css', 'resources/css/notificacoes.css', 'resources/js/notificacoes.js'])
+    <style>
+        .empresa-inicial{width:70px;height:70px;border-radius:50%;background:#e8f0ff;color:#2e58a4;border:2px solid #c7d7f5;
+            display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;margin-bottom:15px;}
+    </style>
 </head>
 
 <body>
@@ -61,28 +65,36 @@
     <main class="main-container">
         <section class="empresas-list">
             <h1>Empresas Parceiras</h1>
-            <div class="empresas-grid">
-                <div class="empresa-card">
-                    <img src="{{ asset('assets/img/google-logo.png') }}" alt="Logo Google" />
-                    <h3>Google</h3>
-                    <p>Empresa líder em tecnologia com diversas oportunidades.</p>
-                    <a class="btn-detalhes" href="{{ route('vagas') }}">Ver vagas</a>
-                </div>
 
-                <div class="empresa-card">
-                    <img src="{{ asset('assets/img/nubank-logo.png') }}" alt="Logo Nubank" />
-                    <h3>Nubank</h3>
-                    <p>Banco digital com vagas em produto, engenharia e marketing.</p>
-                    <a class="btn-detalhes" href="{{ route('vagas') }}">Ver vagas</a>
+            @if ($empresas->isEmpty())
+                <p style="text-align:center;color:#555;">
+                    Ainda não há empresas cadastradas. Seja a primeira!
+                    <a href="{{ route('cadastro') }}">Cadastre sua empresa</a>.
+                </p>
+            @else
+                <div class="empresas-grid">
+                    @foreach ($empresas as $empresa)
+                        <div class="empresa-card">
+                            @if ($empresa->foto)
+                                <img src="{{ asset('storage/' . $empresa->foto) }}" alt="Logo {{ $empresa->name }}" />
+                            @else
+                                <div class="empresa-inicial">{{ mb_strtoupper(mb_substr($empresa->name, 0, 1)) }}</div>
+                            @endif
+                            <h3>{{ $empresa->name }}</h3>
+                            <p>
+                                {{ \Illuminate\Support\Str::limit($empresa->biografia ?: 'Empresa parceira do SOS Trabalho.', 110) }}
+                                <br>
+                                <small>
+                                    📍 {{ $empresa->cidade ?: 'Brasil' }}{{ $empresa->sigla ? '/' . $empresa->sigla : '' }}
+                                    • {{ $empresa->vagas_abertas }}
+                                    {{ $empresa->vagas_abertas == 1 ? 'vaga aberta' : 'vagas abertas' }}
+                                </small>
+                            </p>
+                            <a class="btn-detalhes" href="{{ route('perfil.publico', $empresa->id) }}">Ver perfil e vagas</a>
+                        </div>
+                    @endforeach
                 </div>
-
-                <div class="empresa-card">
-                    <img src="{{ asset('assets/img/x-logo.jpg') }}" alt="Logo Empresa X" />
-                    <h3>Empresa X</h3>
-                    <p>Parceira com oportunidades em vendas e atendimento.</p>
-                    <a class="btn-detalhes" href="{{ route('vagas') }}">Ver vagas</a>
-                </div>
-            </div>
+            @endif
         </section>
     </main>
 
@@ -94,6 +106,7 @@
             </div>
             <div class="footer-center">
                 <p>© 2025 SOS Trabalho. Todos os direitos reservados.</p>
+                @include('partials.footer-links')
             </div>
         </div>
     </footer>

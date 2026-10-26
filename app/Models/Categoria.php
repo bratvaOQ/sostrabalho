@@ -18,6 +18,6 @@ class Categoria extends Model
 
     public function vagas()
     {
-        return $this->hasMany(Vaga::class, 'categoria_id');
+        return $this->hasMany(Vaga::class, 'categorias_id');
     }
 }

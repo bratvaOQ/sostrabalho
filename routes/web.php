@@ -12,6 +12,7 @@ use App\Http\Controllers\EmpresasController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\CadastroController;
 use App\Http\Controllers\CidadeController;
+use App\Http\Controllers\PaginaController;
 
 // Novas features
 use App\Http\Controllers\AvaliacaoController;
@@ -27,6 +28,11 @@ Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::get('/vagas', [VagasController::class, 'vagas'])->name('vagas');
 Route::get('/empresas', [EmpresasController::class, 'empresas'])->name('empresas');
 Route::get('/usuario/{id}', [PerfilController::class, 'perfilPublico'])->name('perfil.publico');
+
+// PÁGINAS ESTÁTICAS (conteúdo em config/paginas.php — o app usa o mesmo)
+Route::get('/{slug}', [PaginaController::class, 'show'])
+    ->whereIn('slug', ['sobre', 'como-funciona', 'ajuda', 'termos', 'privacidade'])
+    ->name('pagina');
 
 // LOGIN
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');

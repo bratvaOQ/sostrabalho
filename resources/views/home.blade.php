@@ -7,6 +7,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SOS Trabalho</title>
     @vite(['resources/css/mainHom.css', 'resources/js/mainHom.js', 'resources/js/components.js', 'resources/css/components.css', 'resources/css/notificacoes.css', 'resources/js/notificacoes.js'])
+    <style>
+        .empresa-mini{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#2e58a4;width:150px;}
+        .empresa-mini img{height:90px;object-fit:contain;}
+        .empresa-mini-inicial{width:90px;height:90px;border-radius:50%;background:#f8faff;border:1px solid #c7d7f5;display:flex;
+            align-items:center;justify-content:center;font-size:36px;font-weight:700;}
+        .empresa-mini-nome{font-size:14px;font-weight:500;text-align:center;word-break:break-word;}
+
+    </style>
 </head>
 
 <body>
@@ -88,13 +96,23 @@
         </div>
     </section>
 
+    @if ($empresas->isNotEmpty())
     <section class="empresas">
         <h2>Empresas Parceiras</h2>
         <div class="empresas-container">
-            <img src="{{ asset('assets/img/google-logo.png') }}" alt="Logo Google">
-            <img src="{{ asset('assets/img/nubank-logo.png') }}" alt="Logo Nubank">
+            @foreach ($empresas as $empresa)
+                <a href="{{ route('perfil.publico', $empresa->id) }}" class="empresa-mini" title="{{ $empresa->name }}">
+                    @if ($empresa->foto)
+                        <img src="{{ asset('storage/' . $empresa->foto) }}" alt="Logo {{ $empresa->name }}">
+                    @else
+                        <span class="empresa-mini-inicial">{{ mb_strtoupper(mb_substr($empresa->name, 0, 1)) }}</span>
+                    @endif
+                    <span class="empresa-mini-nome">{{ $empresa->name }}</span>
+                </a>
+            @endforeach
         </div>
     </section>
+    @endif
 
     <section class="depoimento">
         <h2>O que dizem nossos usuários</h2>
@@ -117,6 +135,7 @@
             </div>
             <div class="footer-center">
                 <p>© 2025 SOS Trabalho. Todos os direitos reservados.</p>
+                @include('partials.footer-links')
             </div>
         </div>
     </footer>
