@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\CidadeController;
@@ -25,7 +26,18 @@ use App\Http\Controllers\Api\PaginaController;
 Route::prefix('v1')->group(function () {
 
     // Usado pelo app pra testar se o endereço do servidor está certo
-    Route::get('ping', fn() => response()->json(['ok' => true, 'app' => 'SOS Trabalho', 'api' => 1]));
+    Route::get('ping', function () {
+        $info = ['ok' => true, 'app' => 'SOS Trabalho', 'api' => 1];
+        try {
+            // Ajuda a conferir se app e site estão no MESMO banco
+            $info['usuarios'] = DB::table('users')->count();
+            $info['vagas'] = DB::table('vagas')->count();
+            $info['banco'] = basename((string) config('database.connections.' . config('database.default') . '.database'));
+        } catch (\Throwable $e) {
+            $info['aviso'] = 'Banco indisponível (rodou php artisan migrate?)';
+        }
+        return response()->json($info);
+    });
 
     // ─── PÚBLICO ───
     Route::middleware('throttle:15,1')->group(function () {

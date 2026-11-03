@@ -20,6 +20,19 @@ class VagasController extends Controller
                 'users.tipo as anunciante_tipo'
             );
 
+        // Vagas vencidas só aparecem para quem anunciou (pra poder renovar)
+        $query->where(function ($q) {
+            $q->where(function ($ativas) {
+                $ativas->where('vagas.is_expired', false)
+                    ->where(function ($e) {
+                        $e->whereNull('vagas.expires_at')->orWhere('vagas.expires_at', '>', now());
+                    });
+            });
+            if (Auth::check()) {
+                $q->orWhere('vagas.usuario_id', Auth::id());
+            }
+        });
+
         // Busca por palavra-chave
         if ($request->filled('busca')) {
             $termo = $request->busca;

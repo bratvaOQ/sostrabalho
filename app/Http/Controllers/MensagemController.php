@@ -13,37 +13,47 @@ class MensagemController extends Controller
     public function index()
     {
         $userId = Auth::id();
-
         $usuariosPermitidos = $this->getUsuariosPermitidos($userId);
 
         if (empty($usuariosPermitidos)) {
             return view('mensagens', ['conversas' => []]);
         }
 
-        $placeholders = implode(',', array_fill(0, count($usuariosPermitidos), '?'));
+        // (Antes a ordem usava datetime('now') do SQLite, que é em UTC; as mensagens são salvas
+        //  no fuso de São Paulo. Resultado: a conversa nunca subia pro topo. Agora ordena pelo id.)
+        $conversas = DB::table('users')->whereIn('id', $usuariosPermitidos)->get()
+            ->map(function ($u) use ($userId) {
+                $ultima = DB::table('mensagens')
+                    ->where(function ($q) use ($userId, $u) {
+                        $q->where(function ($q2) use ($userId, $u) {
+                            $q2->where('remetente_id', $userId)->where('destinatario_id', $u->id);
+                        })->orWhere(function ($q2) use ($userId, $u) {
+                            $q2->where('remetente_id', $u->id)->where('destinatario_id', $userId);
+                        });
+                    })
+                    ->orderByDesc('id')
+                    ->first();
 
-        $conversas = DB::select("
-        SELECT 
-            u.id as usuario_id,
-            u.name as usuario_nome,
-            u.tipo as usuario_tipo,
-            u.foto as usuario_foto,
-            COALESCE(MAX(m.created_at), datetime('now')) as ultima_mensagem_data,
-            (SELECT mensagem FROM mensagens 
-             WHERE (remetente_id = ? AND destinatario_id = u.id) 
-                OR (remetente_id = u.id AND destinatario_id = ?)
-             ORDER BY created_at DESC LIMIT 1) as ultima_mensagem,
-            (SELECT COUNT(*) FROM mensagens 
-             WHERE remetente_id = u.id AND destinatario_id = ? AND lida = 0) as nao_lidas
-        FROM users u
-        LEFT JOIN mensagens m ON (
-            (m.remetente_id = u.id AND m.destinatario_id = ?) OR
-            (m.destinatario_id = u.id AND m.remetente_id = ?)
-        )
-        WHERE u.id IN ({$placeholders})
-        GROUP BY u.id, u.name, u.tipo, u.foto
-        ORDER BY ultima_mensagem_data DESC
-    ", array_merge([$userId, $userId, $userId, $userId, $userId], $usuariosPermitidos));
+                $naoLidas = DB::table('mensagens')
+                    ->where('remetente_id', $u->id)
+                    ->where('destinatario_id', $userId)
+                    ->where('lida', false)
+                    ->count();
+
+                return (object) [
+                    'usuario_id' => $u->id,
+                    'usuario_nome' => $u->name,
+                    'usuario_tipo' => $u->tipo,
+                    'usuario_foto' => $u->foto,
+                    'ultima_mensagem_data' => $ultima ? $ultima->created_at : now()->toDateTimeString(),
+                    'ultima_mensagem' => $ultima ? $ultima->mensagem : null,
+                    'nao_lidas' => $naoLidas,
+                    'ordem' => $ultima ? $ultima->id : PHP_INT_MAX, // sem mensagens ainda = no topo
+                ];
+            })
+            ->sortByDesc('ordem')
+            ->values()
+            ->all();
 
         return view('mensagens', compact('conversas'));
     }
@@ -83,7 +93,7 @@ class MensagemController extends Controller
                             ->where('destinatario_id', $userId);
                     });
             })
-            ->orderBy('created_at', 'asc')
+            ->orderBy('id', 'asc')
             ->get();
 
         // Pega a vaga aprovada
@@ -180,7 +190,7 @@ class MensagemController extends Controller
                             ->where('destinatario_id', $userId);
                     });
             })
-            ->orderBy('created_at', 'asc')
+            ->orderBy('id', 'asc')
             ->get();
 
         // Converte created_at para ISO 8601 (UTC)

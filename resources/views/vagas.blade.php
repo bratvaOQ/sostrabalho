@@ -186,15 +186,19 @@
                                 <div class="vaga-expiracao">
                                     @if ($expirada)
                                         <span class="badge-expirada">⏰ Vaga expirada</span>
+                                        @if (Auth::id() == $vaga->usuario_id)
                                         <button type="button" class="btn-renovar" data-id="{{ $vaga->id }}">
                                             🔄 Renovar por +30 dias
                                         </button>
+                                        @endif
                                     @elseif ($diasRestantes <= 3)
                                         <span class="badge-expirando">⚠️ Expira em {{ ceil($diasRestantes) }}
                                             dias</span>
+                                        @if (Auth::id() == $vaga->usuario_id)
                                         <button type="button" class="btn-renovar" data-id="{{ $vaga->id }}">
                                             🔄 Renovar
                                         </button>
+                                        @endif
                                     @else
                                         <span class="badge-ativa">✓ Ativa por {{ ceil($diasRestantes) }} dias</span>
                                     @endif
