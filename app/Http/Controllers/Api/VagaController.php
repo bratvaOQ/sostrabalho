@@ -69,7 +69,9 @@ class VagaController extends Controller
     // GET /api/v1/vagas/{id}
     public function show($id)
     {
-        $vaga = $this->vagasBase()->where('vagas.id', $id)->first();
+        $vaga = $this->apenasAtivas(
+            $this->vagasBase()
+        )->where('vagas.id', $id)->first();
 
         if (!$vaga) {
             return response()->json(['message' => 'Vaga não encontrada.'], 404);

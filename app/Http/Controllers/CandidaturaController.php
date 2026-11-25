@@ -27,6 +27,11 @@ class CandidaturaController extends Controller
             return redirect()->route('vagas')->with('erro', 'Vaga não encontrada.');
         }
 
+        // Impede abrir o formulário de uma vaga expirada.
+        if ($vaga->is_expired || ($vaga->expires_at && \Carbon\Carbon::parse($vaga->expires_at)->isPast())) {
+            return redirect()->route('vagas')->with('erro', 'Esta vaga já expirou.');
+        }
+
         if ($vaga->usuario_id == Auth::id()) {
             return redirect()->route('vagas')->with('erro', 'Você não pode se candidatar à sua própria vaga.');
         }
@@ -56,6 +61,13 @@ class CandidaturaController extends Controller
             return redirect()->route('vagas')->with('erro', 'Vaga não encontrada.');
         }
 
+        // Impede enviar candidatura para uma vaga expirada.
+        // Essa verificação também protege caso alguém tente enviar
+        // a requisição diretamente, sem passar pelo formulário.
+        if ($vaga->is_expired || ($vaga->expires_at && \Carbon\Carbon::parse($vaga->expires_at)->isPast())) {
+            return redirect()->route('vagas')->with('erro', 'Esta vaga já expirou.');
+        }
+
         if ($vaga->usuario_id == Auth::id()) {
             return redirect()->route('vagas')->with('erro', 'Você não pode se candidatar à sua própria vaga.');
         }
@@ -82,7 +94,7 @@ class CandidaturaController extends Controller
             'updated_at' => now(),
         ]);
 
-        // ✨ ADICIONA AQUI - Notifica o anunciante
+        // Notifica o anunciante sobre a nova candidatura.
         \App\Http\Controllers\NotificacaoController::criar(
             $vaga->usuario_id,
             'nova_candidatura',
@@ -149,7 +161,6 @@ class CandidaturaController extends Controller
     }
 
     // Anunciante muda o status da candidatura (aprovado/rejeitado/pendente)
-    // Anunciante muda o status da candidatura (aprovado/rejeitado/pendente)
     public function atualizarStatus(Request $request, $candidaturaId)
     {
         $request->validate([
@@ -175,7 +186,7 @@ class CandidaturaController extends Controller
                 'updated_at' => now(),
             ]);
 
-        // ✨ ADICIONA AQUI - Notifica o candidato
+        // Notifica o candidato sobre a alteração do status.
         $statusTexto = [
             'aprovado' => '✅ Sua candidatura foi APROVADA!',
             'rejeitado' => '❌ Sua candidatura foi rejeitada',

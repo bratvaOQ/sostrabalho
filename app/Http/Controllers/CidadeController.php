@@ -13,15 +13,32 @@ class CidadeController extends Controller
     {
         $sigla = strtoupper($sigla);
 
-        // Cache por 30 dias (as cidades quase não mudam)
         return Cache::remember("cidades_ibge_{$sigla}", 60 * 60 * 24 * 30, function () use ($sigla) {
-            $response = Http::get("https://servicodados.ibge.gov.br/api/v1/localidades/estados/{$sigla}/municipios");
+            try {
+                // Busca os estados para descobrir o código numérico da UF
+                $estados = Http::timeout(10)
+                    ->get('https://servicodados.ibge.gov.br/api/v1/localidades/estados');
 
-            if ($response->successful()) {
-                return $response->json();
+                if (!$estados->successful()) {
+                    return [];
+                }
+
+                $estado = collect($estados->json())
+                    ->firstWhere('sigla', $sigla);
+
+                if (!$estado) {
+                    return [];
+                }
+
+                // Busca as cidades usando o código numérico do estado
+                $response = Http::timeout(10)->get(
+                    "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{$estado['id']}/municipios"
+                );
+
+                return $response->successful() ? $response->json() : [];
+            } catch (\Exception $e) {
+                return [];
             }
-
-            return [];
         });
     }
 
@@ -48,6 +65,7 @@ class CidadeController extends Controller
         return response()->json($filtradas);
     }
 
+    // Busca de bairros (autocomplete)
     public function bairros(Request $request)
     {
         $cidade = $request->get('cidade', '');
@@ -60,16 +78,17 @@ class CidadeController extends Controller
 
         $cacheKey = "bairros_v2_" . md5("{$cidade}_{$estado}");
 
-        $todosBairros = \Illuminate\Support\Facades\Cache::remember($cacheKey, 86400, function () use ($cidade, $estado) {
+        $todosBairros = Cache::remember($cacheKey, 86400, function () use ($cidade, $estado) {
             try {
                 $bairros = [];
 
-                // ✨ ViaCEP: busca ampla por bairros da cidade
-                $response = \Illuminate\Support\Facades\Http::timeout(10)
+                // ViaCEP: busca ampla por bairros da cidade
+                $response = Http::timeout(10)
                     ->get("https://viacep.com.br/ws/{$estado}/{$cidade}/a/json/");
 
                 if ($response->successful()) {
                     $dados = $response->json();
+
                     if (is_array($dados)) {
                         $bairros = collect($dados)
                             ->pluck('bairro')
@@ -82,7 +101,7 @@ class CidadeController extends Controller
 
                 // Se ViaCEP não retornar nada, tenta Nominatim
                 if (empty($bairros)) {
-                    $response = \Illuminate\Support\Facades\Http::timeout(5)
+                    $response = Http::timeout(5)
                         ->withHeaders(['User-Agent' => 'SOS Trabalho App'])
                         ->get('https://nominatim.openstreetmap.org/search', [
                             'city' => $cidade,
@@ -95,15 +114,18 @@ class CidadeController extends Controller
 
                     if ($response->successful()) {
                         $dados = $response->json();
+
                         $bairros = collect($dados)
                             ->flatMap(function ($item) {
                                 $b = [];
                                 $address = $item['address'] ?? [];
+
                                 foreach (['suburb', 'neighbourhood', 'quarter', 'city_district', 'residential', 'hamlet'] as $tipo) {
                                     if (!empty($address[$tipo])) {
                                         $b[] = $address[$tipo];
                                     }
                                 }
+
                                 return $b;
                             })
                             ->filter()

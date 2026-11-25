@@ -46,7 +46,7 @@ class MensagemController extends Controller
                     'usuario_tipo' => $u->tipo,
                     'usuario_foto' => $u->foto,
                     'ultima_mensagem_data' => $ultima ? $ultima->created_at : now()->toDateTimeString(),
-                    'ultima_mensagem' => $ultima ? $ultima->mensagem : null,
+                    'ultima_mensagem' => $ultima ? $ultima->mensagem : '',
                     'nao_lidas' => $naoLidas,
                     'ordem' => $ultima ? $ultima->id : PHP_INT_MAX, // sem mensagens ainda = no topo
                 ];

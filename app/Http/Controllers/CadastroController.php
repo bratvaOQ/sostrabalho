@@ -44,6 +44,11 @@ class CadastroController extends Controller
             $dados['cnpj'] = null;
         }
 
+        // Padroniza a sigla do estado em letras maiúsculas
+        if (!empty($dados['sigla'])) {
+            $dados['sigla'] = strtoupper($dados['sigla']);
+        }
+
         $user = User::create($dados);
 
         Auth::login($user);

@@ -33,6 +33,7 @@ class CandidaturaController extends Controller
                 'vagas.bairro',
                 'vagas.sigla',
                 'vagas.expires_at',
+                'vagas.is_expired',
                 'categorias.titulo as categoria',
                 'users.id as anunciante_id',
                 'users.name as anunciante_nome',
@@ -54,7 +55,8 @@ class CandidaturaController extends Controller
                     'salario' => $l->salario !== null ? (float) $l->salario : null,
                     'localizacao' => trim(($l->bairro ? $l->bairro . ' - ' : '') . $l->cidade . '/' . $l->sigla),
                     'categoria' => $l->categoria,
-                    'expirada' => $l->expires_at ? \Carbon\Carbon::parse($l->expires_at)->isPast() : false,
+                    'expirada' => (bool) $l->is_expired ||
+                        ($l->expires_at ? \Carbon\Carbon::parse($l->expires_at)->isPast() : false),
                 ],
                 'anunciante' => [
                     'id' => (int) $l->anunciante_id,

@@ -307,3 +307,49 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+// ═══ RENOVAR VAGA (botão que aparece só pro dono da vaga vencida) ═══
+// (antes esse botão existia na página de vagas, mas sem nenhum código ligado a ele)
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".btn-renovar").forEach((btn) => {
+        btn.addEventListener("click", function () {
+            const vagaId = this.dataset.id;
+            const button = this;
+
+            Confirm.show({
+                title: "Renovar vaga?",
+                message: "A vaga será estendida por mais 30 dias.",
+                type: "info",
+                confirmText: "Sim, renovar",
+                onConfirm: () => {
+                    const loading = Loading.btn(button);
+
+                    fetch(`/vagas/${vagaId}/renovar`, {
+                        method: "POST",
+                        headers: {
+                            "X-CSRF-TOKEN": document.querySelector(
+                                'meta[name="csrf-token"]',
+                            )?.content,
+                            "Content-Type": "application/json",
+                            Accept: "application/json",
+                        },
+                    })
+                        .then((r) => r.json())
+                        .then((data) => {
+                            loading.stop();
+                            if (data.success) {
+                                Toast.success(data.message);
+                                setTimeout(() => location.reload(), 1000);
+                            } else {
+                                Toast.error(data.error || "Erro ao renovar");
+                            }
+                        })
+                        .catch(() => {
+                            loading.stop();
+                            Toast.error("Erro de conexão");
+                        });
+                },
+            });
+        });
+    });
+});
