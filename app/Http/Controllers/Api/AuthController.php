@@ -32,7 +32,11 @@ class AuthController extends Controller
 
         if ($request->tipo === 'empresa') {
             $regras['cnpj'] = ['required', 'max:18', new CnpjValido()];
+        } else {
+            $regras['cpf'] = ['required', 'digits:11', 'unique:users,cpf'];
         }
+
+        $regras['telefone'] = ['required', 'regex:/^\\d{10,11}$/'];
 
         $dados = $request->validate($regras, [
             'cnpj.required' => 'O CNPJ é obrigatório para empresas.',
@@ -43,7 +47,11 @@ class AuthController extends Controller
 
         if ($request->tipo === 'pessoa') {
             $dados['cnpj'] = null;
+        } else {
+            $dados['cnpj'] = preg_replace('/\\D/', '', $dados['cnpj']);
+            $dados['cpf'] = null;
         }
+        $dados['telefone'] = preg_replace('/\\D/', '', $dados['telefone']);
         if (!empty($dados['sigla'])) {
             $dados['sigla'] = strtoupper($dados['sigla']);
         }

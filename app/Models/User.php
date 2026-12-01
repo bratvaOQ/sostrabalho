@@ -15,6 +15,8 @@ class User extends Authenticatable
         'tipo',
         'name',
         'cnpj',
+        'cpf',
+        'telefone',
         'email',
         'password',
         'cargo',

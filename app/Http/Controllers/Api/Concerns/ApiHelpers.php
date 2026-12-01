@@ -129,6 +129,8 @@ trait ApiHelpers
         if ($privado) {
             $dados['email'] = $u->email;
             $dados['cnpj'] = $u->cnpj;
+            $dados['cpf'] = $u->cpf ?? null;
+            $dados['telefone'] = $u->telefone ?? null;
         }
 
         return $dados;
