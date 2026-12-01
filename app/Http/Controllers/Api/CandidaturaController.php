@@ -8,6 +8,7 @@ use App\Http\Controllers\NotificacaoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
 
 class CandidaturaController extends Controller
 {
@@ -93,14 +94,24 @@ class CandidaturaController extends Controller
 
         $request->validate(['mensagem' => 'nullable|max:1000']);
 
-        $id = DB::table('candidaturas')->insertGetId([
-            'vaga_id' => $vagaId,
-            'usuario_id' => Auth::id(),
-            'mensagem' => $request->mensagem,
-            'status' => 'pendente',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        try {
+            $id = DB::table('candidaturas')->insertGetId([
+                'vaga_id' => $vagaId,
+                'usuario_id' => Auth::id(),
+                'mensagem' => $request->mensagem,
+                'status' => 'pendente',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } catch (QueryException $exception) {
+            // The unique database index also protects against two simultaneous requests.
+            if (str_contains(strtolower($exception->getMessage()), 'unique') ||
+                str_contains(strtolower($exception->getMessage()), 'duplicate')) {
+                return response()->json(['message' => 'Você já se candidatou a esta vaga.'], 422);
+            }
+
+            throw $exception;
+        }
 
         NotificacaoController::criar(
             $vaga->usuario_id,
