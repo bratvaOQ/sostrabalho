@@ -265,6 +265,8 @@
         </div>
     </footer>
     @include('partials.toasts')
+    @include('partials.firebase-logout')
+    @include('partials.chatbot-widget')
 </body>
 
 </html>

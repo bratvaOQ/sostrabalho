@@ -146,6 +146,9 @@
             </div>
 
             {{-- ✨ LISTA DE AVALIAÇÕES --}}
+            <p class="texto-vinculo-avaliacao" style="max-width:760px;margin:10px auto 18px;color:#66738d;font-size:13px;line-height:1.5;text-align:center;">
+                Para proteger a comunidade contra avaliações falsas, só é possível avaliar quando existe uma candidatura aprovada vinculada a uma vaga entre os dois usuários.
+            </p>
             @if ($totalAvaliacoes > 0)
                 <div class="abas-container">
                     <div class="abas-botoes">
@@ -284,6 +287,7 @@
     </footer>
 
     @include('partials.toasts')
+    @include('partials.chatbot-widget')
 </body>
 
 </html>

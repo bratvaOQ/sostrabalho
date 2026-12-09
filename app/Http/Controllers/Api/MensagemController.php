@@ -43,7 +43,7 @@ class MensagemController extends Controller
     public function index()
     {
         $eu = Auth::id();
-        $ids = $this->usuariosPermitidosChat($eu);
+        $ids = array_values(array_filter($this->usuariosPermitidosChat($eu), fn ($id) => !SegurancaController::bloqueadoEntre($eu, $id)));
 
         if (empty($ids)) {
             return response()->json(['data' => []]);
@@ -78,6 +78,9 @@ class MensagemController extends Controller
     {
         $eu = Auth::id();
 
+        if (SegurancaController::bloqueadoEntre($eu, $outroId)) {
+            return response()->json(['message' => 'Não é possível conversar porque existe um bloqueio entre as contas.'], 403);
+        }
         if (!$this->vinculoAprovado($eu, $outroId)) {
             return response()->json(['message' => 'Você só pode conversar após uma candidatura ser aprovada.'], 403);
         }
@@ -127,6 +130,9 @@ class MensagemController extends Controller
 
         if ($destino === (int) $eu) {
             return response()->json(['message' => 'Você não pode enviar mensagem para si mesmo.'], 422);
+        }
+        if (SegurancaController::bloqueadoEntre($eu, $destino)) {
+            return response()->json(['message' => 'Não é possível enviar mensagens porque existe um bloqueio entre as contas.'], 403);
         }
         if (!$this->vinculoAprovado($eu, $destino)) {
             return response()->json(['message' => 'Você só pode conversar após uma candidatura ser aprovada.'], 403);

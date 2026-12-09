@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    'firebase' => [
+        'project_id' => env('FIREBASE_PROJECT_ID', 'sos-trabalho-senac'),
+        'web_api_key' => env('FIREBASE_WEB_API_KEY'),
+        'web_app_id' => env('FIREBASE_WEB_APP_ID', '1:133640508031:web:ad946e034e415d25a8e54a'),
+        'auth_domain' => env('FIREBASE_AUTH_DOMAIN', 'sos-trabalho-senac.firebaseapp.com'),
+    ],
+
+    'dialogflow' => [
+        'project_id' => env('DIALOGFLOW_PROJECT_ID'),
+        'credentials' => env('DIALOGFLOW_CREDENTIALS'),
+        'language' => env('DIALOGFLOW_LANGUAGE', 'pt-BR'),
+    ],
 ];

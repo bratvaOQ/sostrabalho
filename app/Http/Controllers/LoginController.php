@@ -22,6 +22,10 @@ class LoginController extends Controller
         ]);
 
         if (Auth::attempt($credenciais, $request->boolean('remember'))) {
+            if (Auth::user()->is_suspended) {
+                Auth::logout();
+                return back()->withErrors(['email' => 'Esta conta está temporariamente suspensa. Entre em contato com o suporte.'])->onlyInput('email');
+            }
             $request->session()->regenerate();
             return redirect()->route('vagas')->with('sucesso', 'Login realizado com sucesso!');
         }

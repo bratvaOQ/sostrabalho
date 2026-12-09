@@ -5,12 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Api\Concerns\ApiHelpers;
 use App\Http\Controllers\Controller;
 use App\Models\ApiToken;
+use App\Services\AdminTotp;
 use App\Models\User;
 use App\Rules\CnpjValido;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
@@ -78,12 +83,68 @@ class AuthController extends Controller
         if (!$user || !Hash::check($dados['password'], $user->password)) {
             return response()->json(['message' => 'Email ou senha incorretos.'], 422);
         }
+        if ($user->is_suspended) {
+            return response()->json(['message' => 'Esta conta está temporariamente suspensa. Entre em contato com o suporte.'], 403);
+        }
+        if ($user->ehAdmin()) {
+            return response()->json(['message' => 'Contas administrativas precisam usar o acesso administrativo com código autenticador.'], 403);
+        }
 
         $token = ApiToken::emitir($user, $request->input('dispositivo', 'app'));
 
         return response()->json([
             'token' => $token,
             'user' => $this->formatarUsuario($user, true),
+        ]);
+    }
+
+
+    // POST /api/v1/auth/admin-login — senha + TOTP obrigatório para administradores do app.
+    public function adminLogin(Request $request)
+    {
+        $data = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string',
+            'code' => 'required|digits:6',
+        ]);
+        $key = 'api-admin-login:' . Str::lower($data['email']) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return response()->json(['message' => 'Muitas tentativas. Aguarde alguns minutos.'], 429);
+        }
+        $user = User::where('email', strtolower($data['email']))->first();
+        if (!$user || !$user->ehAdmin() || $user->is_suspended || !Hash::check($data['password'], $user->password) || !$user->admin_totp_secret) {
+            RateLimiter::hit($key, 300);
+            return response()->json(['message' => 'Credenciais administrativas inválidas.'], 422);
+        }
+        try {
+            $secret = Crypt::decryptString($user->admin_totp_secret);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'Não foi possível validar o autenticador.'], 500);
+        }
+        if (!AdminTotp::verify($secret, $data['code'])) {
+            RateLimiter::hit($key, 300);
+            return response()->json(['message' => 'Código autenticador inválido ou expirado.'], 422);
+        }
+        RateLimiter::clear($key);
+        $token = ApiToken::emitir($user, 'admin-2fa:SOS Trabalho Flutter', 1);
+        return response()->json(['token' => $token, 'user' => $this->formatarUsuario($user, true)]);
+    }
+
+    // POST /api/v1/auth/forgot-password (envia o link de redefinição do Laravel)
+    public function forgotPassword(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        $status = Password::sendResetLink($request->only('email'));
+
+        if ($status !== Password::RESET_LINK_SENT) {
+            return response()->json([
+                'message' => __($status),
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Se o e-mail estiver cadastrado, enviaremos um link para redefinir sua senha.',
         ]);
     }
 

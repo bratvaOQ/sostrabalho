@@ -10,6 +10,7 @@ use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\CandidaturaController;
 use App\Http\Controllers\EmpresasController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\Api\FirebaseAuthController;
 use App\Http\Controllers\CadastroController;
 use App\Http\Controllers\CidadeController;
 use App\Http\Controllers\PaginaController;
@@ -19,6 +20,10 @@ use App\Http\Controllers\AvaliacaoController;
 use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\MensagemController;
 use App\Http\Controllers\FavoritoController;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureSuperAdmin;
 
 // ═══════════════════════════════════════════════
 // PUBLIC
@@ -38,6 +43,7 @@ Route::get('/{slug}', [PaginaController::class, 'show'])
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::post('/auth/firebase/web-login', [FirebaseAuthController::class, 'webLogin'])->middleware('throttle:10,1')->name('firebase.web-login');
 
 // CADASTRO
 Route::get('/cadastro', [CadastroController::class, 'showCadastroForm'])->name('cadastro');
@@ -101,4 +107,34 @@ Route::middleware('auth')->group(function () {
     Route::get('/mensagens/{outroUsuarioId}/status', [MensagemController::class, 'statusMensagens'])->name('mensagens.status');
     Route::get('/mensagens/{outroUsuarioId}/novas/{ultimaId?}', [MensagemController::class, 'novasMensagens'])->name('mensagens.novas');
     Route::get('/mensagens/{outroUsuarioId}', [MensagemController::class, 'conversa'])->name('mensagens.conversa');
+});
+
+
+// ═══════════════════════════════════════════════
+// PAINEL ADMINISTRATIVO — senha + TOTP individual
+// ═══════════════════════════════════════════════
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'form'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'password'])->middleware('throttle:5,1')->name('login.password');
+    Route::get('/verificar-codigo', [AdminAuthController::class, 'otpForm'])->name('otp');
+    Route::post('/verificar-codigo', [AdminAuthController::class, 'verifyOtp'])->middleware('throttle:5,1')->name('otp.verify');
+
+    Route::middleware(['auth', EnsureAdmin::class])->group(function () {
+        Route::post('/sair', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/usuarios', [AdminController::class, 'users'])->name('users');
+        Route::patch('/usuarios/{user}/suspensao', [AdminController::class, 'toggleSuspension'])->name('users.suspension');
+        Route::get('/vagas', [AdminController::class, 'vacancies'])->name('vacancies');
+        Route::delete('/vagas/{id}', [AdminController::class, 'deleteVacancy'])->name('vacancies.delete');
+        Route::get('/denuncias', [AdminController::class, 'reports'])->name('reports');
+        Route::get('/auditoria', [AdminController::class, 'auditLogs'])->name('audit');
+        Route::patch('/denuncias/{id}', [AdminController::class, 'updateReport'])->name('reports.update');
+
+        Route::middleware(EnsureSuperAdmin::class)->group(function () {
+            Route::get('/administradores', [AdminController::class, 'admins'])->name('admins');
+            Route::post('/administradores', [AdminController::class, 'createAdmin'])->name('admins.create');
+            Route::delete('/administradores/{user}', [AdminController::class, 'revokeAdmin'])->name('admins.revoke');
+        });
+    });
 });

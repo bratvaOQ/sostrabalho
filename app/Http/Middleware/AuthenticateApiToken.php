@@ -17,7 +17,7 @@ class AuthenticateApiToken
         if ($plain) {
             $token = ApiToken::where('token', hash('sha256', $plain))->first();
 
-            if ($token && (!$token->expires_at || $token->expires_at->isFuture()) && $token->user) {
+            if ($token && (!$token->expires_at || $token->expires_at->isFuture()) && $token->user && !$token->user->is_suspended) {
                 // Só grava "último uso" no máximo 1x por minuto (evita escrita a cada request)
                 if (!$token->last_used_at || $token->last_used_at->lt(now()->subMinute())) {
                     $token->forceFill(['last_used_at' => now()])->save();

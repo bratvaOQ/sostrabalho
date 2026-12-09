@@ -252,6 +252,7 @@
         </div>
     </footer>
     @include('partials.toasts')
+    @include('partials.chatbot-widget')
 </body>
 
 </html>

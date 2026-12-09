@@ -131,6 +131,9 @@ trait ApiHelpers
             $dados['cnpj'] = $u->cnpj;
             $dados['cpf'] = $u->cpf ?? null;
             $dados['telefone'] = $u->telefone ?? null;
+            $dados['role'] = $u->role ?? 'user';
+            $dados['is_admin'] = $u->ehAdmin();
+            $dados['is_superadmin'] = $u->ehSuperAdmin();
         }
 
         return $dados;
@@ -162,6 +165,7 @@ trait ApiHelpers
                 ->exists();
         };
 
+        if (\App\Http\Controllers\Api\SegurancaController::bloqueadoEntre($a, $b)) return false;
         return $nosDoisSentidos($a, $b) || $nosDoisSentidos($b, $a);
     }
 

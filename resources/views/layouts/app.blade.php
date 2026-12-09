@@ -34,6 +34,7 @@
             {{ $slot }}
         </main>
     </div>
+    @include('partials.chatbot-widget')
 </body>
 
 </html>
