@@ -45,6 +45,10 @@ Os serviços externos Firebase/SMS, e-mail e Dialogflow precisam de credenciais/
 
 ### Complemento de fechamento — 10/12/2026
 
-A revisão final adicionou tela de troca de senha no Flutter (colando o link completo ou token), armazenamento seguro para tokens com migração das sessões anteriores, configuração do Android que libera HTTP só em debug, senha mínima alinhada em 8 caracteres e proteção de limite de tentativas no cadastro web. A recuperação de senha web ganhou formulário e e-mail de instruções em português.
+A revisão final adicionou tela de troca de senha no Flutter (colando o link completo ou token), armazenamento seguro para tokens com migração das sessões anteriores, configuração do Android que libera HTTP só em debug/profile para demonstração local, senha mínima alinhada em 8 caracteres e proteção de limite de tentativas no cadastro web. A recuperação de senha web ganhou formulário e e-mail de instruções em português.
 
-Resultados atuais: Laravel 42 testes (158 assertions), Flutter 6 testes e análise limpa; APK debug e release compilados; build Vite concluído; Composer e npm sem alertas reportados. O endereço de produção precisa ser fornecido/confirmado: `sostrabalho.com` não resolveu nesta verificação. Configure `API_BASE_URL` com domínio HTTPS válido e assinatura release antes da distribuição. O ambiente local ainda usa `MAIL_MAILER=log`, sem credenciais de e-mail real. Não foram modificados banco nem `.env` local.
+Resultados atuais: Laravel 42 testes (158 assertions), Flutter 6 testes e análise limpa; APK debug, profile e release compilados; build Vite concluído; Composer e npm sem alertas reportados. Este projeto acadêmico pode ser demonstrado inteiramente local; domínio e assinatura de loja só entram se houver publicação pública. O ambiente local usa `MAIL_MAILER=log`, então e-mails não saem para a internet; para a apresentação, a mensagem de recuperação fica no log. Não foram modificados banco nem `.env` local.
+
+### Apresentação do projeto do curso
+
+Não é necessário domínio público. Para demonstrar, rode o site/API local e compile o app em `debug` ou `profile` apontando para `10.0.2.2` no emulador ou para o IP Wi-Fi do computador no celular. A configuração release/HTTPS é apenas para publicação externa.
