@@ -112,6 +112,7 @@
                     const googleButton = document.getElementById('firebase-google-login');
                     const phoneButton = document.getElementById('firebase-phone-login');
                     const message = document.getElementById('firebase-login-message');
+                    let phoneVerifier = null;
                     if (!googleButton || !phoneButton) return;
                     if (!config.apiKey || !config.projectId || !config.appId) {
                         googleButton.disabled = phoneButton.disabled = true;
@@ -121,6 +122,23 @@
                     if (!firebase.apps.length) firebase.initializeApp(config);
                     const auth = firebase.auth();
                     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                    function clearPhoneVerifier() {
+                        if (phoneVerifier) {
+                            phoneVerifier.clear();
+                            phoneVerifier = null;
+                        }
+                        document.getElementById('firebase-recaptcha-container').replaceChildren();
+                    }
+                    function createPhoneVerifier() {
+                        // Reusa um único widget por tentativa e limpa-o antes de
+                        // renderizar novamente no mesmo elemento.
+                        clearPhoneVerifier();
+                        phoneVerifier = new firebase.auth.RecaptchaVerifier(
+                            'firebase-recaptcha-container',
+                            {size: 'invisible'}
+                        );
+                        return phoneVerifier;
+                    }
                     async function exchange(user, provider, profile = null) {
                         const idToken = await user.getIdToken(true);
                         const payload = {id_token:idToken, provider};
@@ -153,13 +171,18 @@
                         if (!phone) return;
                         busy(true); message.textContent = 'Enviando código SMS...';
                         try {
-                            const verifier = new firebase.auth.RecaptchaVerifier('firebase-recaptcha-container', {size:'invisible'});
+                            const verifier = createPhoneVerifier();
                             const confirmation = await auth.signInWithPhoneNumber(phone.trim(), verifier);
+                            clearPhoneVerifier();
                             const code = window.prompt('Digite o código de 6 dígitos recebido por SMS:');
                             if (!code) { await auth.signOut(); return; }
                             const result = await confirmation.confirm(code.trim());
                             await exchange(result.user, 'phone');
-                        } catch (e) { message.textContent = e.message || 'Falha na autenticação por SMS.'; await auth.signOut(); }
+                        } catch (e) {
+                            clearPhoneVerifier();
+                            message.textContent = e.message || 'Falha na autenticação por SMS.';
+                            await auth.signOut();
+                        }
                         finally { busy(false); }
                     });
                 })();
