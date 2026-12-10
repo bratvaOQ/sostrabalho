@@ -27,30 +27,52 @@ document.addEventListener("DOMContentLoaded", () => {
             .then((r) => r.json())
             .then((notificacoes) => {
                 if (!notificacoes || notificacoes.length === 0) {
-                    body.innerHTML =
-                        '<p class="dropdown-vazio">Nenhuma notificação</p>';
+                    const vazio = document.createElement("p");
+                    vazio.className = "dropdown-vazio";
+                    vazio.textContent = "Nenhuma notificação";
+                    body.replaceChildren(vazio);
                     return;
                 }
 
-                body.innerHTML = notificacoes
-                    .map((n) => {
-                        const link = n.link || "#";
-                        const classe = n.lida == 0 ? "nao-lida" : "";
-                        return `
-                            <a href="${link}" class="notif-item ${classe}" data-id="${n.id}">
-                                <span class="notif-icone">${n.icone || "🔔"}</span>
-                                <div class="notif-conteudo">
-                                    <p class="notif-mensagem">${n.mensagem}</p>
-                                    <span class="notif-tempo">${n.tempo}</span>
-                                </div>
-                            </a>
-                        `;
-                    })
-                    .join("");
+                const items = notificacoes.map((n) => {
+                    const link = document.createElement("a");
+                    let safeHref = "#";
+                    try {
+                        const parsed = new URL(n.link || "#", location.href);
+                        if (
+                            parsed.origin === location.origin &&
+                            ["http:", "https:"].includes(parsed.protocol)
+                        ) {
+                            safeHref = parsed.href;
+                        }
+                    } catch (_) {}
+
+                    link.href = safeHref;
+                    link.className = `notif-item ${Number(n.lida) === 0 ? "nao-lida" : ""}`;
+                    link.dataset.id = String(Number(n.id) || 0);
+
+                    const icon = document.createElement("span");
+                    icon.className = "notif-icone";
+                    icon.textContent = String(n.icone || "🔔");
+                    const content = document.createElement("div");
+                    content.className = "notif-conteudo";
+                    const message = document.createElement("p");
+                    message.className = "notif-mensagem";
+                    message.textContent = String(n.mensagem || "");
+                    const time = document.createElement("span");
+                    time.className = "notif-tempo";
+                    time.textContent = String(n.tempo || "");
+                    content.append(message, time);
+                    link.append(icon, content);
+                    return link;
+                });
+                body.replaceChildren(...items);
             })
             .catch(() => {
-                body.innerHTML =
-                    '<p class="dropdown-vazio">Erro ao carregar</p>';
+                const erro = document.createElement("p");
+                erro.className = "dropdown-vazio";
+                erro.textContent = "Erro ao carregar";
+                body.replaceChildren(erro);
             });
     }
 

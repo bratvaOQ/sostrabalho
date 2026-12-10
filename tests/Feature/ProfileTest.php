@@ -7,7 +7,7 @@ test('profile page is displayed', function () {
 
     $response = $this
         ->actingAs($user)
-        ->get('/profile');
+        ->get('/perfil');
 
     $response->assertOk();
 });
@@ -17,69 +17,67 @@ test('profile information can be updated', function () {
 
     $response = $this
         ->actingAs($user)
-        ->patch('/profile', [
+        ->post('/perfil', [
             'name' => 'Test User',
-            'email' => 'test@example.com',
+            'cargo' => 'Analista',
         ]);
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+        ->assertRedirect(route('perfil'));
 
     $user->refresh();
 
     $this->assertSame('Test User', $user->name);
-    $this->assertSame('test@example.com', $user->email);
-    $this->assertNull($user->email_verified_at);
+    $this->assertSame('Analista', $user->cargo);
 });
 
-test('email verification status is unchanged when the email address is unchanged', function () {
+test('profile edits preserve the account email', function () {
+    $user = User::factory()->create();
+    $email = $user->email;
+
+    $response = $this
+        ->actingAs($user)
+        ->post('/perfil', [
+            'name' => 'Updated Name',
+            'email' => 'attacker@example.com',
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('perfil'));
+
+    $this->assertSame('Updated Name', $user->refresh()->name);
+    $this->assertSame($email, $user->email);
+});
+
+test('profile updates cannot promote the account or change private identifiers', function () {
     $user = User::factory()->create();
 
     $response = $this
         ->actingAs($user)
-        ->patch('/profile', [
+        ->post('/perfil', [
             'name' => 'Test User',
-            'email' => $user->email,
+            'role' => 'superadmin',
+            'tipo' => 'empresa',
+            'cpf' => '12345678901',
         ]);
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+        ->assertRedirect(route('perfil'));
 
-    $this->assertNotNull($user->refresh()->email_verified_at);
+    expect($user->fresh()->role)->toBe('user');
+    expect($user->fresh()->tipo)->toBe('pessoa');
+    expect($user->fresh()->cpf)->toBeNull();
 });
 
-test('user can delete their account', function () {
+test('guests cannot update a private profile', function () {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->delete('/profile', [
-            'password' => 'password',
-        ]);
+    $response = $this->post('/perfil', ['name' => 'Unauthorized']);
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/');
+    $response->assertRedirect(route('login'));
 
-    $this->assertGuest();
-    $this->assertNull($user->fresh());
-});
-
-test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
-
-    $response = $this
-        ->actingAs($user)
-        ->from('/profile')
-        ->delete('/profile', [
-            'password' => 'wrong-password',
-        ]);
-
-    $response
-        ->assertSessionHasErrorsIn('userDeletion', 'password')
-        ->assertRedirect('/profile');
-
-    $this->assertNotNull($user->fresh());
+    expect($user->fresh()->name)->not->toBe('Unauthorized');
 });

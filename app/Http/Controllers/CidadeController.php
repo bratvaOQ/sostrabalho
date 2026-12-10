@@ -45,8 +45,12 @@ class CidadeController extends Controller
     // Busca de cidades (autocomplete)
     public function buscar(Request $request)
     {
-        $termo = $request->get('q', '');
-        $sigla = strtoupper($request->get('estado', ''));
+        $data = $request->validate([
+            'q' => ['required', 'string', 'min:2', 'max:80'],
+            'estado' => ['required', 'string', 'size:2', 'alpha'],
+        ]);
+        $termo = trim($data['q']);
+        $sigla = strtoupper($data['estado']);
 
         if (strlen($termo) < 2 || !$sigla) {
             return response()->json([]);
@@ -68,13 +72,14 @@ class CidadeController extends Controller
     // Busca de bairros (autocomplete)
     public function bairros(Request $request)
     {
-        $cidade = $request->get('cidade', '');
-        $estado = $request->get('estado', '');
-        $termo = $request->get('q', '');
-
-        if (empty($cidade) || empty($estado) || strlen($termo) < 2) {
-            return response()->json([]);
-        }
+        $data = $request->validate([
+            'cidade' => ['required', 'string', 'max:100'],
+            'estado' => ['required', 'string', 'size:2', 'alpha'],
+            'q' => ['required', 'string', 'min:2', 'max:80'],
+        ]);
+        $cidade = trim($data['cidade']);
+        $estado = strtoupper($data['estado']);
+        $termo = trim($data['q']);
 
         $cacheKey = "bairros_v2_" . md5("{$cidade}_{$estado}");
 
@@ -84,7 +89,7 @@ class CidadeController extends Controller
 
                 // ViaCEP: busca ampla por bairros da cidade
                 $response = Http::timeout(10)
-                    ->get("https://viacep.com.br/ws/{$estado}/{$cidade}/a/json/");
+                    ->get('https://viacep.com.br/ws/' . rawurlencode($estado) . '/' . rawurlencode($cidade) . '/a/json/');
 
                 if ($response->successful()) {
                     $dados = $response->json();

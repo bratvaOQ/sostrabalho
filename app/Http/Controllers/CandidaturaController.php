@@ -143,10 +143,12 @@ class CandidaturaController extends Controller
             ->join('users', 'candidaturas.usuario_id', '=', 'users.id')
             ->where('candidaturas.vaga_id', $vagaId)
             ->select(
-                'candidaturas.*',
+                'candidaturas.id',
+                'candidaturas.mensagem',
+                'candidaturas.status',
+                'candidaturas.created_at',
                 'users.id as usuario_id',
                 'users.name',
-                'users.email',
                 'users.cargo',
                 'users.biografia',
                 'users.cidade',

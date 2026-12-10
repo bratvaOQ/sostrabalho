@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Notifications\ResetPasswordNotification;
 
 class User extends Authenticatable
 {
@@ -44,4 +45,9 @@ class User extends Authenticatable
     public function ehAdmin(): bool { return in_array($this->role, ['admin', 'superadmin'], true); }
     public function ehSuperAdmin(): bool { return $this->role === 'superadmin'; }
     public function getMediaAvaliacoes() { return round($this->avaliacoesRecebidas()->avg('nota') ?? 0, 1); }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
 }

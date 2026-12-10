@@ -109,7 +109,7 @@
                     </label>
 
                     <label>Senha
-                        <input name="password" type="password" placeholder="Mínimo 6 caracteres" required />
+                        <input name="password" type="password" minlength="8" placeholder="Mínimo 8 caracteres" required />
                     </label>
 
                     <label>Confirmar Senha

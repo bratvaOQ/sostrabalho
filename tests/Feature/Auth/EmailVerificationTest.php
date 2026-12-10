@@ -1,46 +1,34 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Auth\Events\Verified;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\URL;
 
-test('email verification screen can be rendered', function () {
-    $user = User::factory()->unverified()->create();
+test('public profile can be viewed without exposing contact and tax identifiers', function () {
+    $user = User::factory()->create([
+        'email' => 'private.profile@example.com',
+        'cpf' => '12345678901',
+        'cnpj' => '12345678000195',
+        'telefone' => '11987654321',
+    ]);
 
-    $response = $this->actingAs($user)->get('/verify-email');
+    $response = $this->get('/usuario/'.$user->id);
 
-    $response->assertStatus(200);
+    $response->assertOk()
+        ->assertSee($user->name)
+        ->assertDontSee($user->email)
+        ->assertDontSee($user->cpf)
+        ->assertDontSee($user->cnpj)
+        ->assertDontSee($user->telefone);
 });
 
-test('email can be verified', function () {
-    $user = User::factory()->unverified()->create();
+test('public profile shows only its allowed profile fields', function () {
+    $user = User::factory()->create(['cargo' => 'Eletricista']);
 
-    Event::fake();
-
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        ['id' => $user->id, 'hash' => sha1($user->email)]
-    );
-
-    $response = $this->actingAs($user)->get($verificationUrl);
-
-    Event::assertDispatched(Verified::class);
-    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
-    $response->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+    $this->get('/usuario/'.$user->id)
+        ->assertOk()
+        ->assertSee($user->name)
+        ->assertSee('Eletricista');
 });
 
-test('email is not verified with invalid hash', function () {
-    $user = User::factory()->unverified()->create();
-
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        ['id' => $user->id, 'hash' => sha1('wrong-email')]
-    );
-
-    $this->actingAs($user)->get($verificationUrl);
-
-    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+test('public profile handles missing users safely', function () {
+    $this->get('/usuario/999999')->assertRedirect(route('home'));
 });

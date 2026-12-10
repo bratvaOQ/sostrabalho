@@ -76,9 +76,6 @@
 
                 <p class="perfil-tipo">
                     {{ $user->tipo === 'empresa' ? '🏢 Empresa' : '👤 Pessoa Física' }}
-                    @if ($user->cnpj)
-                        <br><small>CNPJ: {{ $user->cnpj }}</small>
-                    @endif
                 </p>
 
                 {{-- ✨ MÉDIA DE AVALIAÇÕES --}}

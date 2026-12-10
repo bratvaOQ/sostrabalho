@@ -180,7 +180,16 @@ class MinhaVagaController extends Controller
                 'candidaturas.mensagem',
                 'candidaturas.status',
                 'candidaturas.created_at as candidatura_em',
-                'users.*'
+                'users.id',
+                'users.tipo',
+                'users.name',
+                'users.cargo',
+                'users.biografia',
+                'users.cidade',
+                'users.estado',
+                'users.sigla',
+                'users.foto',
+                'users.created_at'
             )
             ->orderByDesc('candidaturas.created_at')
             ->get();
@@ -191,7 +200,7 @@ class MinhaVagaController extends Controller
                 'mensagem' => $l->mensagem,
                 'status' => $l->status,
                 'criada_em' => $this->iso($l->candidatura_em),
-                'candidato' => $this->formatarUsuario($l, true),
+                'candidato' => $this->formatarUsuario($l),
             ];
         })->values()->all();
 

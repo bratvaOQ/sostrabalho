@@ -34,16 +34,7 @@ Route::prefix('v1')->group(function () {
 
     // Usado pelo app pra testar se o endereço do servidor está certo
     Route::get('ping', function () {
-        $info = ['ok' => true, 'app' => 'SOS Trabalho', 'api' => 1];
-        try {
-            // Ajuda a conferir se app e site estão no MESMO banco
-            $info['usuarios'] = DB::table('users')->count();
-            $info['vagas'] = DB::table('vagas')->count();
-            $info['banco'] = basename((string) config('database.connections.' . config('database.default') . '.database'));
-        } catch (\Throwable $e) {
-            $info['aviso'] = 'Banco indisponível (rodou php artisan migrate?)';
-        }
-        return response()->json($info);
+        return response()->json(['ok' => true, 'app' => 'SOS Trabalho', 'api' => 1]);
     });
 
     // ─── PÚBLICO ───
@@ -52,9 +43,10 @@ Route::prefix('v1')->group(function () {
 
     Route::middleware('throttle:15,1')->group(function () {
         Route::post('auth/register', [AuthController::class, 'register']);
-        Route::post('auth/login', [AuthController::class, 'login']);
+        Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
         Route::post('auth/admin-login', [AuthController::class, 'adminLogin']);
-        Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword']);
+        Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+        Route::post('auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
     });
 
     Route::get('categorias', [VagaController::class, 'categorias']);

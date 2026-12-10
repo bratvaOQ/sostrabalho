@@ -81,6 +81,7 @@
                         <input id="login-senha" name="password" type="password" placeholder="Digite sua senha"
                             required />
                     </label>
+                    <p><a href="{{ route('password.request') }}">Esqueci minha senha</a></p>
 
                     <div class="perfil-actions">
                         <button type="submit">Entrar</button>

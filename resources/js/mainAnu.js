@@ -292,15 +292,19 @@ if (inputCidade && inputSigla) {
             )
                 .then((r) => r.json())
                 .then((cidades) => {
-                    if (cidades.length === 0) {
+                    if (!Array.isArray(cidades) || cidades.length === 0) {
                         sugestoes.innerHTML = `<li class="sugestao-item aviso">Nenhuma cidade encontrada</li>`;
                         sugestoes.style.display = "block";
                         return;
                     }
 
-                    sugestoes.innerHTML = cidades
-                        .map((c) => `<li class="sugestao-item">${c}</li>`)
-                        .join("");
+                    const itens = cidades.map((cidade) => {
+                        const item = document.createElement("li");
+                        item.className = "sugestao-item";
+                        item.textContent = String(cidade);
+                        return item;
+                    });
+                    sugestoes.replaceChildren(...itens);
                     sugestoes.style.display = "block";
 
                     sugestoes

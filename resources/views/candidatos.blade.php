@@ -108,7 +108,6 @@
                                 @if ($candidato->cidade)
                                     <p class="candidato-local">📍 {{ $candidato->cidade }}/{{ $candidato->sigla }}</p>
                                 @endif
-                                <p class="candidato-email">📧 {{ $candidato->email }}</p>
                             </div>
                             <div class="candidato-status">
                                 <form action="{{ route('candidatura.status', $candidato->id) }}" method="POST"

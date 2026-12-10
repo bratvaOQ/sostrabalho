@@ -1,3 +1,9 @@
+function escapeHtml(value) {
+    const element = document.createElement("span");
+    element.textContent = String(value ?? "");
+    return element.innerHTML;
+}
+
 // ═══ TOAST SYSTEM ═══
 const Toast = {
     container: null,
@@ -23,8 +29,8 @@ const Toast = {
         const toast = document.createElement("div");
         toast.className = `toast ${type}`;
         toast.innerHTML = `
-        <span class="toast-icon">${icons[type]}</span>
-        <div class="toast-content">${message}</div>
+        <span class="toast-icon">${icons[type] || icons.info}</span>
+        <div class="toast-content">${escapeHtml(message)}</div>
         <button class="toast-close">×</button>
         <div class="toast-progress" style="animation-duration: ${duration}ms;"></div>
     `;
@@ -73,7 +79,7 @@ const Loading = {
         this.element.className = "loading-overlay";
         this.element.innerHTML = `
             <div class="loading-spinner"></div>
-            <p class="loading-text">${text}</p>
+            <p class="loading-text">${escapeHtml(text)}</p>
         `;
         document.body.appendChild(this.element);
     },
@@ -122,17 +128,18 @@ const Confirm = {
         const overlay = document.createElement("div");
         overlay.className = "modal-overlay";
 
+        const safeType = Object.hasOwn(icons, type) ? type : "warning";
         const confirmBtnClass =
-            type === "danger" ? "modal-btn-danger" : "modal-btn-confirm";
+            safeType === "danger" ? "modal-btn-danger" : "modal-btn-confirm";
 
         overlay.innerHTML = `
             <div class="modal-content">
-                <div class="modal-icon ${type}">${icons[type]}</div>
-                <h3 class="modal-title">${title}</h3>
-                <p class="modal-message">${message}</p>
+                <div class="modal-icon ${safeType}">${icons[safeType]}</div>
+                <h3 class="modal-title">${escapeHtml(title)}</h3>
+                <p class="modal-message">${escapeHtml(message)}</p>
                 <div class="modal-actions">
-                    <button class="modal-btn modal-btn-cancel">${cancelText}</button>
-                    <button class="modal-btn ${confirmBtnClass}">${confirmText}</button>
+                    <button class="modal-btn modal-btn-cancel">${escapeHtml(cancelText)}</button>
+                    <button class="modal-btn ${confirmBtnClass}">${escapeHtml(confirmText)}</button>
                 </div>
             </div>
         `;

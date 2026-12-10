@@ -38,7 +38,9 @@ class UsuarioController extends Controller
     // GET /api/v1/usuarios/{id}
     public function show($id)
     {
-        $user = DB::table('users')->where('id', $id)->first();
+        $user = DB::table('users')->where('id', $id)->first([
+            'id', 'tipo', 'name', 'cargo', 'biografia', 'cidade', 'estado', 'sigla', 'foto', 'created_at',
+        ]);
         if (!$user) {
             return response()->json(['message' => 'Usuário não encontrado.'], 404);
         }

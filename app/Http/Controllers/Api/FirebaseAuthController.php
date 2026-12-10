@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Exceptions\FirebaseAuthFlowException;
 use App\Models\ApiToken;
 use App\Models\User;
 use App\Services\FirebaseIdTokenVerifier;
@@ -10,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use RuntimeException;
 use Throwable;
 
 class FirebaseAuthController extends Controller
@@ -40,15 +40,19 @@ class FirebaseAuthController extends Controller
                 ],
             ]);
         } catch (Throwable $e) {
-            if ($e instanceof RuntimeException && str_starts_with($e->getMessage(), 'PROFILE_REQUIRED:')) {
+            if ($e instanceof FirebaseAuthFlowException && str_starts_with($e->getMessage(), 'PROFILE_REQUIRED:')) {
                 return response()->json([
                     'requires_profile' => true,
                     'message' => trim(substr($e->getMessage(), strlen('PROFILE_REQUIRED:'))),
                 ], 409);
             }
+            if ($e instanceof FirebaseAuthFlowException) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
             report($e);
-            $status = $e instanceof RuntimeException ? 422 : 503;
-            return response()->json(['message' => $e->getMessage() ?: 'Não foi possível validar o acesso Firebase.'], $status);
+            return response()->json([
+                'message' => 'Não foi possível validar o acesso Firebase. Tente novamente.',
+            ], 503);
         }
     }
 
@@ -69,14 +73,19 @@ class FirebaseAuthController extends Controller
             $request->session()->regenerate();
             return response()->json(['ok' => true, 'redirect' => route('home')]);
         } catch (Throwable $e) {
-            if ($e instanceof RuntimeException && str_starts_with($e->getMessage(), 'PROFILE_REQUIRED:')) {
+            if ($e instanceof FirebaseAuthFlowException && str_starts_with($e->getMessage(), 'PROFILE_REQUIRED:')) {
                 return response()->json([
                     'requires_profile' => true,
                     'message' => trim(substr($e->getMessage(), strlen('PROFILE_REQUIRED:'))),
                 ], 409);
             }
+            if ($e instanceof FirebaseAuthFlowException) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
             report($e);
-            return response()->json(['message' => $e->getMessage() ?: 'Não foi possível validar o acesso Firebase.'], 422);
+            return response()->json([
+                'message' => 'Não foi possível validar o acesso Firebase. Tente novamente.',
+            ], 503);
         }
     }
 
@@ -89,12 +98,12 @@ class FirebaseAuthController extends Controller
         if ($provider === 'google') {
             $email = Str::lower(trim((string) ($claims['email'] ?? '')));
             if ($email === '' || strlen($email) > 60) {
-                throw new RuntimeException('O e-mail da conta Google é inválido ou excede o limite aceito pelo SOS Trabalho.');
+                throw new FirebaseAuthFlowException('O e-mail da conta Google é inválido ou excede o limite aceito pelo SOS Trabalho.');
             }
 
             $matches = User::whereRaw('LOWER(email) = ?', [$email])->limit(2)->get();
             if ($matches->count() > 1) {
-                throw new RuntimeException('Há mais de uma conta com esse e-mail. Entre com o login tradicional e fale com o suporte.');
+                throw new FirebaseAuthFlowException('Há mais de uma conta com esse e-mail. Entre com o login tradicional e fale com o suporte.');
             }
             $user = $matches->first();
             if ($user) return $user;
@@ -122,12 +131,12 @@ class FirebaseAuthController extends Controller
             $phone = substr($phone, 2);
         }
         if (!in_array(strlen($phone), [10, 11], true)) {
-            throw new RuntimeException('Informe um telefone brasileiro válido com DDD.');
+            throw new FirebaseAuthFlowException('Informe um telefone brasileiro válido com DDD.');
         }
 
         $matches = User::where('telefone', $phone)->limit(2)->get();
         if ($matches->count() > 1) {
-            throw new RuntimeException('Há mais de uma conta com esse telefone. Entre com o login tradicional e fale com o suporte.');
+            throw new FirebaseAuthFlowException('Há mais de uma conta com esse telefone. Entre com o login tradicional e fale com o suporte.');
         }
         $user = $matches->first();
         if ($user) return $user;
@@ -135,10 +144,10 @@ class FirebaseAuthController extends Controller
         $name = trim((string) ($profile['name'] ?? ''));
         $email = Str::lower(trim((string) ($profile['email'] ?? '')));
         if ($name === '' || $email === '') {
-            throw new RuntimeException('PROFILE_REQUIRED: Para criar sua conta pelo telefone, informe seu nome e um e-mail de contato.');
+            throw new FirebaseAuthFlowException('PROFILE_REQUIRED: Para criar sua conta pelo telefone, informe seu nome e um e-mail de contato.');
         }
         if (strlen($email) > 60) {
-            throw new RuntimeException('O e-mail informado excede o limite aceito pelo SOS Trabalho.');
+            throw new FirebaseAuthFlowException('O e-mail informado excede o limite aceito pelo SOS Trabalho.');
         }
 
         return DB::transaction(function () use ($phone, $name, $email) {
@@ -147,7 +156,7 @@ class FirebaseAuthController extends Controller
 
             $existingEmail = User::whereRaw('LOWER(email) = ?', [$email])->lockForUpdate()->first();
             if ($existingEmail) {
-                throw new RuntimeException('Este e-mail já pertence a outra conta. Entre com Google ou com sua senha para vincular o telefone.');
+                throw new FirebaseAuthFlowException('Este e-mail já pertence a outra conta. Entre com Google ou com sua senha para vincular o telefone.');
             }
 
             return User::create([
@@ -162,7 +171,7 @@ class FirebaseAuthController extends Controller
 
     private function assertCanLogin(User $user): void
     {
-        if ($user->is_suspended) throw new RuntimeException('Esta conta está temporariamente suspensa. Entre em contato com o suporte.');
-        if ($user->ehAdmin()) throw new RuntimeException('Contas administrativas devem continuar usando senha e código autenticador.');
+        if ($user->is_suspended) throw new FirebaseAuthFlowException('Esta conta está temporariamente suspensa. Entre em contato com o suporte.');
+        if ($user->ehAdmin()) throw new FirebaseAuthFlowException('Contas administrativas devem continuar usando senha e código autenticador.');
     }
 }

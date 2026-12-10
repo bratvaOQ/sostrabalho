@@ -79,3 +79,19 @@ it('asks for name and email before creating a first-time SMS account', function 
         'email' => 'pessoa.sms@example.com',
     ]);
 });
+
+
+it('does not expose internal Firebase verification errors to API clients', function () {
+    $verifier = \Mockery::mock(FirebaseIdTokenVerifier::class);
+    $verifier->shouldReceive('verify')->once()->andThrow(new RuntimeException('PRIVATE_CERTIFICATE_FAILURE_DETAILS'));
+    $this->app->instance(FirebaseIdTokenVerifier::class, $verifier);
+
+    $response = $this->postJson('/api/v1/auth/firebase/exchange', [
+        'id_token' => str_repeat('x', 120),
+        'provider' => 'google',
+    ]);
+
+    $response->assertStatus(503)
+        ->assertJsonPath('message', 'Não foi possível validar o acesso Firebase. Tente novamente.')
+        ->assertDontSee('PRIVATE_CERTIFICATE_FAILURE_DETAILS');
+});

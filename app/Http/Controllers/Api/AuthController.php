@@ -8,6 +8,7 @@ use App\Models\ApiToken;
 use App\Services\AdminTotp;
 use App\Models\User;
 use App\Rules\CnpjValido;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules;
 
 class AuthController extends Controller
 {
@@ -25,11 +27,15 @@ class AuthController extends Controller
     // POST /api/v1/auth/register  (mesmas regras do cadastro do site)
     public function register(Request $request)
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+
         $regras = [
             'tipo' => 'required|in:pessoa,empresa',
             'name' => 'required|max:1000',
             'email' => 'required|email|max:60|unique:users,email',
-            'password' => 'required|min:6|confirmed',
+            'password' => 'required|min:8|confirmed',
             'cidade' => 'nullable|max:100',
             'estado' => 'nullable|max:60',
             'sigla' => 'nullable|max:2',
@@ -46,7 +52,7 @@ class AuthController extends Controller
         $dados = $request->validate($regras, [
             'cnpj.required' => 'O CNPJ é obrigatório para empresas.',
             'password.confirmed' => 'As senhas não coincidem.',
-            'password.min' => 'A senha deve ter pelo menos 6 caracteres.',
+            'password.min' => 'A senha deve ter pelo menos 8 caracteres.',
             'email.unique' => 'Este email já está cadastrado.',
         ]);
 
@@ -73,6 +79,10 @@ class AuthController extends Controller
     // POST /api/v1/auth/login
     public function login(Request $request)
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+
         $dados = $request->validate([
             'email' => 'required|email',
             'password' => 'required',
@@ -133,19 +143,57 @@ class AuthController extends Controller
     // POST /api/v1/auth/forgot-password (envia o link de redefinição do Laravel)
     public function forgotPassword(Request $request)
     {
-        $request->validate(['email' => 'required|email']);
-
-        $status = Password::sendResetLink($request->only('email'));
-
-        if ($status !== Password::RESET_LINK_SENT) {
-            return response()->json([
-                'message' => __($status),
-            ], 422);
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
         }
+
+        $data = $request->validate(['email' => 'required|email|max:60']);
+
+        // A resposta é igual para contas existentes, inexistentes e solicitações
+        // limitadas pelo broker, para não permitir enumeração de e-mails.
+        Password::sendResetLink($data);
 
         return response()->json([
             'message' => 'Se o e-mail estiver cadastrado, enviaremos um link para redefinir sua senha.',
         ]);
+    }
+
+    // POST /api/v1/auth/reset-password (usa o mesmo broker e token do site)
+    public function resetPassword(Request $request)
+    {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+
+        $data = $request->validate([
+            'token' => 'required|string',
+            'email' => 'required|email|max:60',
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ]);
+
+        $status = Password::reset(
+            $data,
+            function (User $user) use ($data) {
+                DB::transaction(function () use ($user, $data) {
+                    $user->forceFill([
+                        'password' => Hash::make($data['password']),
+                        'remember_token' => Str::random(60),
+                    ])->save();
+
+                    DB::table('api_tokens')->where('user_id', $user->id)->delete();
+                });
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            return response()->json([
+                'message' => 'Não foi possível redefinir a senha. Confira o link ou solicite outro.',
+            ], 422);
+        }
+
+        return response()->json(['message' => 'Senha redefinida. Faça login novamente.']);
     }
 
     // POST /api/v1/auth/logout  (invalida só o token deste aparelho)

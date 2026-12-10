@@ -118,7 +118,9 @@ class PerfilController extends Controller
 
     public function perfilPublico($id)
     {
-        $user = DB::table('users')->where('id', $id)->first();
+        $user = DB::table('users')
+            ->where('id', $id)
+            ->first(['id', 'tipo', 'name', 'cargo', 'biografia', 'cidade', 'sigla', 'foto', 'created_at']);
 
         if (!$user) {
             return redirect()->route('home')->with('erro', 'Usuário não encontrado.');

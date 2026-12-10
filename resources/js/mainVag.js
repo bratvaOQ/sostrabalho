@@ -267,12 +267,13 @@ document.addEventListener("DOMContentLoaded", () => {
                                 return;
                             }
 
-                            sugestoesBairro.innerHTML = bairros
-                                .map(
-                                    (b) =>
-                                        `<li class="sugestao-item">${b}</li>`,
-                                )
-                                .join("");
+                            const itens = bairros.map((bairro) => {
+                                const item = document.createElement("li");
+                                item.className = "sugestao-item";
+                                item.textContent = String(bairro);
+                                return item;
+                            });
+                            sugestoesBairro.replaceChildren(...itens);
                             sugestoesBairro.style.display = "block";
 
                             sugestoesBairro

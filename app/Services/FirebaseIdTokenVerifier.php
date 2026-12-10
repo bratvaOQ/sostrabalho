@@ -24,14 +24,17 @@ class FirebaseIdTokenVerifier
             throw new RuntimeException('Cabeçalho do token Firebase inválido.');
         }
 
-        $certificates = Cache::remember('firebase_securetoken_certificates', now()->addMinutes(50), function () {
-            $response = Http::timeout(10)->get('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com');
-            if (!$response->successful() || !is_array($response->json())) {
-                throw new RuntimeException('Não foi possível obter os certificados públicos do Firebase.');
-            }
-            return $response->json();
-        });
+        $cacheKey = 'firebase_securetoken_certificates';
+        $certificates = $this->getCertificates($cacheKey);
         $certificate = $certificates[$header['kid']] ?? null;
+
+        // O Google pode rotacionar as chaves antes do vencimento do cache local.
+        // Se o kid não existir, descarta o cache e consulta a lista uma única vez.
+        if (!$certificate) {
+            Cache::forget($cacheKey);
+            $certificates = $this->getCertificates($cacheKey, true);
+            $certificate = $certificates[$header['kid']] ?? null;
+        }
         if (!$certificate) throw new RuntimeException('Chave de assinatura do token Firebase desconhecida.');
 
         $signature = $this->decode($encodedSignature);
@@ -64,6 +67,26 @@ class FirebaseIdTokenVerifier
         }
 
         return $claims;
+    }
+
+    private function getCertificates(string $cacheKey, bool $forceRefresh = false): array
+    {
+        $fetch = function (): array {
+            $response = Http::timeout(10)->get('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com');
+            if (!$response->successful() || !is_array($response->json())) {
+                throw new RuntimeException('Não foi possível obter os certificados públicos do Firebase.');
+            }
+
+            return $response->json();
+        };
+
+        if ($forceRefresh) {
+            $certificates = $fetch();
+            Cache::put($cacheKey, $certificates, now()->addMinutes(50));
+            return $certificates;
+        }
+
+        return Cache::remember($cacheKey, now()->addMinutes(50), $fetch);
     }
 
     private function decode(string $value): string
