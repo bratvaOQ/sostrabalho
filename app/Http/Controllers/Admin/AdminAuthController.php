@@ -74,7 +74,13 @@ class AdminAuthController extends Controller
             abort(500, 'Não foi possível validar o autenticador. Contate o superadministrador.');
         }
 
-        if (!AdminTotp::verify($secret, $request->code)) {
+        $demoCode = config('services.sos_admin_demo_totp_code');
+        $isLocalDemoCode = app()->environment('local')
+            && is_string($demoCode)
+            && preg_match('/^\d{6}$/', $demoCode) === 1
+            && hash_equals($demoCode, $request->code);
+
+        if (!$isLocalDemoCode && !AdminTotp::verify($secret, $request->code)) {
             RateLimiter::hit($key, 300);
             return back()->withErrors(['code' => 'Código inválido ou expirado.']);
         }

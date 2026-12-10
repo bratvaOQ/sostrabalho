@@ -40,6 +40,14 @@ class LoginController extends Controller
                 RateLimiter::hit($limiterKey, 60);
                 return back()->withErrors(['email' => 'Esta conta está temporariamente suspensa. Entre em contato com o suporte.'])->onlyInput('email');
             }
+            if (Auth::user()->ehAdmin()) {
+                Auth::logout();
+                RateLimiter::clear($limiterKey);
+                return redirect()->route('admin.login')->with(
+                    'status',
+                    'Conta administrativa detectada. Confirme sua senha e o código de acesso para abrir o painel.'
+                );
+            }
             RateLimiter::clear($limiterKey);
             $request->session()->regenerate();
             return redirect()->route('vagas')->with('sucesso', 'Login realizado com sucesso!');
