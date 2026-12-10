@@ -42,6 +42,9 @@ return [
         'auth_domain' => env('FIREBASE_AUTH_DOMAIN', 'sos-trabalho-senac.firebaseapp.com'),
     ],
 
+    // Código estático opcional apenas para a apresentação local do app.
+    'sos_admin_demo_totp_code' => env('SOS_ADMIN_DEMO_TOTP_CODE'),
+
     'dialogflow' => [
         'project_id' => env('DIALOGFLOW_PROJECT_ID'),
         'credentials' => env('DIALOGFLOW_CREDENTIALS'),
