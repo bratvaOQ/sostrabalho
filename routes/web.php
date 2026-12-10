@@ -158,6 +158,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/denuncias', [AdminController::class, 'reports'])->name('reports');
         Route::get('/auditoria', [AdminController::class, 'auditLogs'])->name('audit');
         Route::patch('/denuncias/{id}', [AdminController::class, 'updateReport'])->name('reports.update');
+        Route::post('/denuncias/{id}/avisar', [AdminController::class, 'warnReportTarget'])->name('reports.warn');
+        Route::patch('/denuncias/{id}/conta', [AdminController::class, 'moderateReportTarget'])->name('reports.account');
+        Route::delete('/denuncias/{id}/vaga', [AdminController::class, 'removeReportedVacancy'])->name('reports.vacancy.remove');
 
         Route::middleware(EnsureSuperAdmin::class)->group(function () {
             Route::get('/administradores', [AdminController::class, 'admins'])->name('admins');
